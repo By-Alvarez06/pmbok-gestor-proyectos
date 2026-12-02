@@ -25,7 +25,9 @@ it('configura SonarQube con las rutas de código, pruebas e informes Clover y JU
 
     $content = (string) file_get_contents($sonarPath);
 
-    expect($content)->toContain('sonar.sources=app')
+    expect($content)->toContain('sonar.projectKey=By-Alvarez06_pmbok-gestor-proyectos')
+        ->and($content)->toContain('sonar.organization=by-alvarez06')
+        ->and($content)->toContain('sonar.sources=app')
         ->and($content)->toContain('sonar.tests=tests')
         ->and($content)->toContain('sonar.php.coverage.reportPaths=build/logs/clover.xml')
         ->and($content)->toContain('sonar.php.tests.reportPath=build/logs/junit.xml');

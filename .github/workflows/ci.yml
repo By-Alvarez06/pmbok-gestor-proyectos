@@ -201,12 +201,14 @@ jobs:
           PR_NUM: ${{ github.event.pull_request.number }}
         run: |
           host="${SONAR_HOST_URL%/}"
+          project_key="$(grep -E '^sonar\.projectKey=' sonar-project.properties | cut -d= -f2- | tr -d '[:space:]')"
+          project_key="${project_key:-By-Alvarez06_pmbok-gestor-proyectos}"
           url=""
           if [ -n "$host" ]; then
             if [ -n "$PR_NUM" ]; then
-              url="${host}/dashboard?id=pmbok-gestor-proyectos&pullRequest=${PR_NUM}"
+              url="${host}/dashboard?id=${project_key}&pullRequest=${PR_NUM}"
             else
-              url="${host}/dashboard?id=pmbok-gestor-proyectos"
+              url="${host}/dashboard?id=${project_key}"
             fi
           fi
           {
