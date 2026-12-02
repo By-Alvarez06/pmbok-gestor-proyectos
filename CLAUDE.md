@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del proyecto
 
-Proyecto académico (UTPL) de gestión de proyectos. Por ahora no hay código fuente, ni sistema de build, ni tests: el directorio solo contiene la configuración de skills de Claude Code. Actualiza este archivo cuando se añada código o entregables.
+Proyecto académico (UTPL) de gestión de proyectos. Por ahora no hay código fuente, ni sistema de build, ni tests: el directorio contiene la configuración de skills de Claude Code, el roadmap de especificaciones (`plan.md`), los requisitos (`prompt.md`) y GitHub Spec Kit inicializado en `.specify/` con la constitución vigente en `.specify/memory/constitution.md` (v1.0.0). Actualiza este archivo cuando se añada código o entregables.
 
 ## Marco de referencia: PMBOK 7.ª edición
 
