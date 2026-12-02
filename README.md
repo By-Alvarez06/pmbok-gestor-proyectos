@@ -19,10 +19,23 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 docker compose up -d
 ```
 
-Al iniciar por primera vez, el *entrypoint* de `app` instala dependencias si faltan, crea `.env` desde `.env.example`, genera `APP_KEY` y compila los assets con Vite:
+Al iniciar por primera vez, el *entrypoint* de `app` instala dependencias si faltan, crea `.env` desde `.env.example`, genera `APP_KEY` y compila los assets con Vite. Luego ejecuta migraciones de índices MongoDB y el *seeder* idempotente inicial:
+
+```bash
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan migrate --seed
+```
+
+Credenciales iniciales configurables en `.env` (`SEED_SUPERADMIN_NAME`, `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, con valores base en `.env.example`: `admin@pmbok.local` / `CambioObligatorio2026!`).
+
+Rutas principales:
 
 - **Página de estado (ES / WCAG 2.2 AA):** `http://localhost:8000` y `http://localhost:8000/estado`
 - **Diagnóstico JSON:** `http://localhost:8000/health` (`200 OK` operativo · `503 Service Unavailable` degradado si MongoDB no responde)
+- **Autenticación y recuperación:** `http://localhost:8000/login` y `http://localhost:8000/contrasena/olvide` (`MAIL_MAILER=log` registra los enlaces de recuperación en `storage/logs/laravel.log`)
+- **Panel privado:** `http://localhost:8000/panel`
+- **Gestión de usuarios (solo Superadmin):** `http://localhost:8000/admin/usuarios`
+- **Bitácora de auditoría (solo Superadmin):** `http://localhost:8000/admin/auditoria`
+- **Proyectos (aislamiento estricto por gerente / lectura global Superadmin):** `http://localhost:8000/proyectos`
 - **MongoDB 8.0:** puerto `27017` (configurable con `MONGODB_PORT`)
 
 ### Perfil opcional de calidad (SonarQube local)
@@ -41,13 +54,16 @@ Ejecutar dentro del contenedor `app` (sin requerir PHP en el host):
 
 ```bash
 # Formato de código (Laravel Pint)
-docker compose exec -T -u 1000:1000 app ./vendor/bin/pint --test
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/pint --test
 
 # Análisis estático (Larastan nivel 6)
-docker compose exec -T -u 1000:1000 app ./vendor/bin/phpstan analyse
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/phpstan analyse --memory-limit=512M
 
 # Pruebas (Pest) con cobertura mínima del 80 % e informes CI
-docker compose exec -T -u 1000:1000 app ./vendor/bin/pest --coverage --min=80 --coverage-clover=build/logs/clover.xml --log-junit=build/logs/junit.xml
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/pest --coverage --min=80 --coverage-clover=build/logs/clover.xml --log-junit=build/logs/junit.xml
+
+# Compilación de assets frontend
+npm run build
 
 # Pruebas unitarias del formateador de comentarios de PR (Node 22+)
 node --test .github/scripts/format-pr-comment.test.mjs
