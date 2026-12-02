@@ -1,0 +1,296 @@
+name: CI Calidad y Pruebas
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static-analysis:
+    name: Build y análisis estático
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mongodb
+          tools: composer:v2
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Instalar dependencias Node y compilar assets
+        run: npm ci && npm run build
+
+      - name: Verificar estilo con Laravel Pint
+        run: ./vendor/bin/pint --test
+
+      - name: Analizar tipos con Larastan
+        run: ./vendor/bin/phpstan analyse
+
+  tests:
+    name: Suite de pruebas y cobertura
+    needs: static-analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")' --quiet"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    outputs:
+      tests_total: ${{ steps.metrics.outputs.tests_total }}
+      tests_passed: ${{ steps.metrics.outputs.tests_passed }}
+      tests_failed: ${{ steps.metrics.outputs.tests_failed }}
+      coverage_pct: ${{ steps.metrics.outputs.coverage_pct }}
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.4 con PCOV
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mongodb
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Preparar entorno de pruebas
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          mkdir -p build/logs
+
+      - name: Compilar assets frontend
+        run: npm ci && npm run build
+
+      - name: Ejecutar pruebas unitarias del comentario de PR
+        run: node --test .github/scripts/format-pr-comment.test.mjs
+
+      - name: Ejecutar pruebas Pest con cobertura mínima 80 %
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017
+          MONGODB_DATABASE: pmbok_gestor_testing
+        run: ./vendor/bin/pest --coverage --min=80 --coverage-clover=build/logs/clover.xml --log-junit=build/logs/junit.xml
+
+      - name: Extraer métricas de pruebas y cobertura
+        id: metrics
+        if: always()
+        run: |
+          php -r '
+          $total = 0; $failed = 0; $cov = "N/D";
+          if (file_exists("build/logs/junit.xml")) {
+              $xml = @simplexml_load_file("build/logs/junit.xml");
+              if ($xml && isset($xml->testsuite)) {
+                  $total = (int) ($xml->testsuite["tests"] ?? 0);
+                  $failed = (int) ($xml->testsuite["failures"] ?? 0) + (int) ($xml->testsuite["errors"] ?? 0);
+              }
+          }
+          $passed = max(0, $total - $failed);
+          if (file_exists("build/logs/clover.xml")) {
+              $clover = @simplexml_load_file("build/logs/clover.xml");
+              if ($clover && isset($clover->project->metrics)) {
+                  $m = $clover->project->metrics;
+                  $stmts = (int) ($m["statements"] ?? 0);
+                  $covered = (int) ($m["coveredstatements"] ?? 0);
+                  if ($stmts > 0) {
+                      $cov = number_format(($covered / $stmts) * 100, 1, ".", "");
+                  }
+              }
+          }
+          file_put_contents(getenv("GITHUB_OUTPUT"), "tests_total=$total\ntests_passed=$passed\ntests_failed=$failed\ncoverage_pct=$cov\n", FILE_APPEND);
+          '
+
+      - name: Publicar informes Clover y JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/logs/
+          if-no-files-found: warn
+
+  quality-gate:
+    name: SonarQube Quality Gate
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      qg_status: ${{ steps.qg_meta.outputs.qg_status }}
+      sonar_url: ${{ steps.qg_meta.outputs.sonar_url }}
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Descargar informes de cobertura y pruebas
+        uses: actions/download-artifact@v4
+        with:
+          name: test-reports
+          path: build/logs
+
+      - name: Verificar configuración fail-closed de SonarQube
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || secrets.SONAR_HOST_URL }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ] || [ -z "$SONAR_HOST_URL" ]; then
+            echo "::error::Faltan SONAR_TOKEN o SONAR_HOST_URL; bloqueando integración (fail-closed)."
+            exit 1
+          fi
+
+      - name: Ejecutar análisis SonarQube
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || secrets.SONAR_HOST_URL }}
+
+      - name: Verificar SonarQube Quality Gate
+        id: sonarqube_qg
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || secrets.SONAR_HOST_URL }}
+
+      - name: Registrar estado y enlace del Quality Gate
+        id: qg_meta
+        if: always()
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || secrets.SONAR_HOST_URL }}
+          QG_RAW: ${{ steps.sonarqube_qg.outputs.quality-gate-status }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          host="${SONAR_HOST_URL%/}"
+          project_key="$(grep -E '^sonar\.projectKey=' sonar-project.properties | cut -d= -f2- | tr -d '[:space:]')"
+          project_key="${project_key:-By-Alvarez06_pmbok-gestor-proyectos}"
+          url=""
+          if [ -n "$host" ]; then
+            if [ -n "$PR_NUM" ]; then
+              url="${host}/dashboard?id=${project_key}&pullRequest=${PR_NUM}"
+            else
+              url="${host}/dashboard?id=${project_key}"
+            fi
+          fi
+          {
+            echo "qg_status=${QG_RAW:-ERROR}"
+            echo "sonar_url=${url}"
+          } >> "$GITHUB_OUTPUT"
+
+  pr-comment:
+    name: Publicar resumen en el Pull Request
+    needs: [static-analysis, tests, quality-gate]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Publicar o actualizar comentario consolidado en español
+        uses: actions/github-script@v7
+        env:
+          STATIC_RESULT: ${{ needs.static-analysis.result }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+          QG_RESULT: ${{ needs.quality-gate.result }}
+          TESTS_TOTAL: ${{ needs.tests.outputs.tests_total }}
+          TESTS_PASSED: ${{ needs.tests.outputs.tests_passed }}
+          TESTS_FAILED: ${{ needs.tests.outputs.tests_failed }}
+          COVERAGE_PCT: ${{ needs.tests.outputs.coverage_pct }}
+          SONAR_URL: ${{ needs.quality-gate.outputs.sonar_url }}
+          WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const { pathToFileURL } = await import('node:url');
+            const mod = await import(pathToFileURL(`${process.cwd()}/.github/scripts/format-pr-comment.mjs`).href);
+
+            const body = mod.formatPrComment({
+              staticAnalysisResult: process.env.STATIC_RESULT,
+              testsResult: process.env.TESTS_RESULT,
+              qualityGateResult: process.env.QG_RESULT,
+              testsTotal: process.env.TESTS_TOTAL,
+              testsPassed: process.env.TESTS_PASSED,
+              testsFailed: process.env.TESTS_FAILED,
+              coveragePct: process.env.COVERAGE_PCT,
+              sonarUrl: process.env.SONAR_URL,
+              workflowUrl: process.env.WORKFLOW_URL,
+            });
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number,
+                per_page: 100,
+              });
+
+              const existing = comments.find((comment) =>
+                typeof comment.body === 'string' && comment.body.includes(mod.COMMENT_MARKER),
+              );
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number,
+                  body,
+                });
+              }
+            } catch (error) {
+              if (error && error.status === 403) {
+                core.warning('Sin permisos de escritura para publicar comentarios en Pull Request desde fork; omitiendo comentario.');
+                return;
+              }
+              throw error;
+            }

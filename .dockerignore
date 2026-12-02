@@ -1,0 +1,17 @@
+.git/
+.github/
+.agents/
+.claude/
+.specify/
+specs/
+node_modules/
+vendor/
+public/build/
+public/hot
+storage/logs/*.log
+build/
+.env
+.env.*
+!.env.example
+.phpunit.result.cache
+*.md
