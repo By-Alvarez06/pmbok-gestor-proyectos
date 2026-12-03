@@ -12,6 +12,7 @@ use App\Policies\AuditLogPolicy;
 use App\Policies\PhaseDeliverableTemplatePolicy;
 use App\Policies\ProjectPolicy;
 use App\Policies\UserPolicy;
+use App\Services\InitiationSnapshot;
 use App\Services\PhaseEngineService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->tag([InitiationSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
+
         $this->app->when(PhaseEngineService::class)
             ->needs('$snapshotContributors')
             ->giveTagged(self::SNAPSHOT_CONTRIBUTORS_TAG);

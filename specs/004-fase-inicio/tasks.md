@@ -141,17 +141,17 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 
 ### Tests for User Story 4 (MANDATORY — Test-First) ⚠️
 
-- [ ] T039 [P] [US4] Crear `tests/Feature/InitiationPhaseWorkflowTest.php`: de proyecto nuevo a `Planificación` sin marcado manual; `PATCH` manual de un código gestionado rechazado; bloqueo de acta e interesados con solicitud pendiente; acta en solo lectura e interesados editables tras el paso; instantánea `closed_phase_snapshots.inicio.artifacts` sin `Stakeholder.contact`; tras un retroceso excepcional de `Planificación` a `Inicio` el acta vuelve a ser editable y conserva su aprobación hasta que se modifique; proyecto archivado bloquea todo
-- [ ] T040 [P] [US4] Crear `tests/Feature/InitiationMigrationTest.php`: proyecto en `Inicio` con las 3 marcas manuales y sin acta queda con los 3 pendientes tras ejecutar la migración; proyecto en `Planificación` intacto; ejecución repetida idempotente
+- [x] T039 [P] [US4] Crear `tests/Feature/InitiationPhaseWorkflowTest.php`: de proyecto nuevo a `Planificación` sin marcado manual; `PATCH` manual de un código gestionado rechazado; bloqueo de acta e interesados con solicitud pendiente; acta en solo lectura e interesados editables tras el paso; instantánea `closed_phase_snapshots.inicio.artifacts` sin `Stakeholder.contact`; tras un retroceso excepcional de `Planificación` a `Inicio` el acta vuelve a ser editable y conserva su aprobación hasta que se modifique; proyecto archivado bloquea todo
+- [x] T040 [P] [US4] Crear `tests/Feature/InitiationMigrationTest.php`: proyecto en `Inicio` con las 3 marcas manuales y sin acta queda con los 3 pendientes tras ejecutar la migración; proyecto en `Planificación` intacto; ejecución repetida idempotente
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Crear `app/Services/InitiationSnapshot.php` (implementa `PhaseSnapshotContributor`, forma de [data-model.md §4](data-model.md)) y etiquetarlo en `app/Providers/AppServiceProvider.php`
-- [ ] T042 [US4] Crear la migración de datos `database/migrations/2026_12_04_000010_recalculate_initiation_deliverables.php` que llama a `InitiationDeliverableSync::recalculate(…, source: 'migracion_004')` para proyectos activos en `Inicio` (hace pasar T040)
-- [ ] T043 [US4] Ajustar `resources/views/projects/show.blade.php`: los entregables gestionados muestran "Se actualiza automáticamente" con enlace al acta o a interesados en lugar del formulario; mostrar `Project.planned_end_date`; resumen de `artifacts` en la instantánea de Inicio (hace pasar T039)
+- [x] T041 [US4] Crear `app/Services/InitiationSnapshot.php` (implementa `PhaseSnapshotContributor`, forma de [data-model.md §4](data-model.md)) y etiquetarlo en `app/Providers/AppServiceProvider.php`
+- [x] T042 [US4] Crear la migración de datos `database/migrations/2026_12_04_000010_recalculate_initiation_deliverables.php` que llama a `InitiationDeliverableSync::recalculate(…, source: 'migracion_004')` para proyectos activos en `Inicio` (hace pasar T040)
+- [x] T043 [US4] Ajustar `resources/views/projects/show.blade.php`: los entregables gestionados muestran "Se actualiza automáticamente" con enlace al acta o a interesados en lugar del formulario; mostrar `Project.planned_end_date`; resumen de `artifacts` en la instantánea de Inicio (hace pasar T039)
 
-- [ ] T044 [P] [US4] Crear `tests/Feature/InitiationDemoSeederTest.php`: en entorno local `DatabaseSeeder` crea 2 gerentes y 3 proyectos del gerente A en `Inicio` (sin acta, con acta lista, con acta aprobada) con sus entregables coherentes; ejecutarlo dos veces no duplica datos; en `production` no se ejecuta
-- [ ] T045 [US4] Crear `database/seeders/InitiationDemoSeeder.php` (idempotente, usa los servicios de la spec para que entregables y auditoría queden coherentes), llamarlo desde `database/seeders/DatabaseSeeder.php` solo en entorno local y añadir `SEED_DEMO_PASSWORD` a `.env.example` (hace pasar T044)
+- [x] T044 [P] [US4] Crear `tests/Feature/InitiationDemoSeederTest.php`: en entorno local `DatabaseSeeder` crea 2 gerentes y 3 proyectos del gerente A en `Inicio` (sin acta, con acta lista, con acta aprobada) con sus entregables coherentes; ejecutarlo dos veces no duplica datos; en `production` no se ejecuta
+- [x] T045 [US4] Crear `database/seeders/InitiationDemoSeeder.php` (idempotente, usa los servicios de la spec para que entregables y auditoría queden coherentes), llamarlo desde `database/seeders/DatabaseSeeder.php` solo en entorno local y añadir `SEED_DEMO_PASSWORD` a `.env.example` (hace pasar T044)
 
 **Checkpoint**: Todas las historias funcionan y la spec es demostrable con datos semilla. Commit `feat(004): cierre de Inicio con instantánea, recálculo de proyectos existentes y semilla de demostración`.
 
