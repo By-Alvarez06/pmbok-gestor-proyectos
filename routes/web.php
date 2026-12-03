@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
@@ -41,11 +42,14 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         ->name('logout');
 
     Route::get('/panel', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/cmi', [CmiController::class, 'portfolio'])->name('cmi.portfolio');
 
     Route::prefix('proyectos')->name('projects.')->group(function (): void {
         Route::get('/', [ProjectAccessController::class, 'index'])->name('index');
         Route::get('/{project}', [ProjectAccessController::class, 'show'])->name('show');
         Route::put('/{project}', [ProjectAccessController::class, 'update'])->name('update');
+
+        Route::get('/{project}/cmi', [CmiController::class, 'project'])->name('cmi.show');
 
         Route::get('/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
         Route::put('/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');

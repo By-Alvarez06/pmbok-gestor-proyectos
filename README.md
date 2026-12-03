@@ -4,7 +4,7 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 
 ---
 
-## 1. Estado actual del proyecto (specs implementadas `001`–`004`)
+## 1. Estado actual del proyecto (specs implementadas `001`–`005`)
 
 | Spec | Rama / Estado | Alcance implementado |
 |---|---|---|
@@ -12,6 +12,7 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 | `002-usuarios-roles` | Integrada en `main` | Autenticación propia por sesión (`/login`, `/logout`, `/contrasena/olvide`), roles (`Superadmin` / `Administrador`), gestión de usuarios (`/admin/usuarios*`) con protección al último Superadmin activo, aislamiento base por proyecto (`ProjectPolicy` + `Project::visibleTo()`), captura `403` (`access.denied`) y bitácora inmutable `audit_logs` (`/admin/auditoria`). |
 | `003-portafolio-fases` | Implementada en `003-portafolio-fases` | Alta, edición y reasignación de gerente en proyectos (`/admin/proyectos/*`), filtros combinados del portafolio (`/proyectos`), catálogo configurable de entregables por fase vinculados a los 8 dominios de desempeño PMBOK 7 (`/admin/entregables/*` con 15 entregables semilla), motor secuencial estricto de las 5 fases (`PhaseEngineService`), aprobación/rechazo/retroceso excepcional con snapshot congelado, archivo en solo lectura al aprobar `Cierre` e indicador guiado WCAG 2.2 AA (`phase-stepper.blade.php`). |
 | `004-fase-inicio` | Implementada en `004-fase-inicio` | Acta de constitución con estados `borrador` → `lista_para_aprobacion` → `aprobada` y bloqueo optimista por versión (`/proyectos/{id}/acta`), decisión del sponsor registrada por el Superadmin con historial y copia de presupuesto y fechas al proyecto, registro de interesados con matriz de poder e interés 2×2 accesible (`/proyectos/{id}/interesados`), entregables de Inicio sincronizados automáticamente por el motor de fases, instantánea de acta e interesados al pasar a Planificación y actas pendientes en el panel PMO. |
+| `005-cmi-basico` | Implementada en `005-cmi-basico` | CMI de proyecto (`/proyectos/{id}/cmi`: fase, días en la fase, entregables obligatorios y semáforo de salud explicado) y CMI del portafolio para el Superadmin (`/cmi`: distribución por fase y gerente, solicitudes pendientes y proyectos con alertas). Umbrales por defecto en `config/cmi.php`. |
 
 ---
 
@@ -82,6 +83,8 @@ Expone SonarQube Community en `http://localhost:9000` respaldado por PostgreSQL.
 | Autenticado | `http://localhost:8000/proyectos/{id}` | Indicador de 5 fases, entregables activos, transiciones e historial |
 | Autenticado | `http://localhost:8000/proyectos/{id}/acta` | Acta de constitución (edita el gerente en `Inicio`; el Superadmin registra la decisión del sponsor) |
 | Autenticado | `http://localhost:8000/proyectos/{id}/interesados` | Registro de interesados y matriz de poder e interés |
+| Autenticado | `http://localhost:8000/proyectos/{id}/cmi` | Cuadro de mando del proyecto (gerente asignado y Superadmin) |
+| Superadmin | `http://localhost:8000/cmi` | Cuadro de mando del portafolio |
 | Superadmin | `http://localhost:8000/admin/usuarios` | Alta, edición, cambio de rol y activación/desactivación de cuentas |
 | Superadmin | `http://localhost:8000/admin/proyectos/crear` | Registro de proyecto en `Inicio` con asignación de gerente activo `Administrador` |
 | Superadmin | `http://localhost:8000/admin/entregables` | Catálogo configurable de entregables por fase y dominios PMBOK 7 |
@@ -137,7 +140,7 @@ El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los prin
 | ID | Rama | Spec | Depende de |
 |---|---|---|---|
 | `004` | `004-fase-inicio` | Fase de Inicio (acta de constitución, interesados, sponsor) — **implementada** | `003` |
-| `005` | `005-cmi-basico` | CMI básico de proyecto y de portafolio | `004` |
+| `005` | `005-cmi-basico` | CMI básico de proyecto y de portafolio — **implementada** | `004` |
 | `006` | `006-fase-planificacion` | Fase de Planificación y líneas base | `004` |
 | `007` | `007-fase-ejecucion` | Fase de Ejecución (Kanban, horas, costos reales, incidentes) | `006` |
 | `008` | `008-seguimiento-control` | Seguimiento, control (EVM) y solicitudes de cambio | `007` |

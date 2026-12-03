@@ -68,6 +68,19 @@
                 </article>
             @endif
 
+            @if ($user->isSuperadmin())
+                <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+                    <h2 class="text-lg font-semibold text-slate-950">Cuadro de mando del portafolio</h2>
+                    <p class="mt-2 text-sm text-slate-700">
+                        Distribución por fase y gerente, y proyectos con alertas de salud.
+                    </p>
+                    <a href="{{ route('cmi.portfolio') }}"
+                       class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                        Ver cuadro de mando
+                    </a>
+                </article>
+            @endif
+
             @if ($user->isSuperadmin() && Route::has('admin.deliverables.index'))
                 <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
                     <h2 class="text-lg font-semibold text-slate-950">Entregables PMBOK</h2>
