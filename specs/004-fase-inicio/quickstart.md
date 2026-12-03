@@ -11,7 +11,7 @@ npm install && npm run build
 docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan migrate:fresh --seed --force
 ```
 
-Usuarios: el Superadmin semilla (`admin@pmbok.local`). Como Superadmin, crear en `/admin/usuarios/crear` dos Administradores (gerente A y gerente B) y en `/admin/proyectos/crear` un proyecto asignado al gerente A con fecha de inicio y presupuesto preliminares.
+En entorno local, `--seed` ejecuta además `InitiationDemoSeeder`: dos gerentes (A y B, credenciales en `.env.example`) y tres proyectos del gerente A en `Inicio` (sin acta, con acta lista para aprobación y con acta aprobada). Los escenarios usan el proyecto sin acta; los otros dos sirven para revisar el panel PMO y el paso de fase sin repetir pasos.
 
 ## 2. Escenarios
 

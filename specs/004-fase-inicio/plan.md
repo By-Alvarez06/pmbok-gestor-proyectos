@@ -41,7 +41,7 @@ Implementar la fase de **Inicio** del PMBOK 7 sobre el motor de fases de la `003
 | **V. Calidad continua** | Sin cambios al pipeline; la spec debe pasar Pint, Larastan, Pest `--min=80`, SonarQube y el comentario automático del PR. | PASA |
 | **VI. Usabilidad y accesibilidad** | `phase-stepper` en las pantallas nuevas, validación en línea con resumen de faltantes, matriz con alternativa en tabla y sin depender del color, `<dialog>` nativo para acciones destructivas, estados vacíos. `modern-web-guidance` se consulta antes de implementar vistas. | PASA |
 | **VII. MVC simple y MongoDB** | Controllers delgados, Form Requests, Policies y Services; embebido vs. referenciado documentado. Una interfaz nueva (`PhaseSnapshotContributor`) justificada en *Complexity Tracking*. | PASA (con justificación) |
-| **VIII. Specs pequeñas e incrementales** | Alcance limitado a Inicio; demostrable con el [quickstart.md](quickstart.md) sobre la semilla existente (los datos de demostración completos se consolidan en la `012`, como en la `003`). | PASA |
+| **VIII. Specs pequeñas e incrementales** | Alcance limitado a Inicio; demostrable con `InitiationDemoSeeder` (solo entorno local: 2 gerentes y 3 proyectos en `Inicio` sin acta, con acta lista y con acta aprobada) y el [quickstart.md](quickstart.md). Los datos de demostración completos del producto se consolidan en la `012`. | PASA |
 
 ## Project Structure
 
@@ -83,6 +83,7 @@ app/
 bootstrap/app.php                                       # + entity_type project_charter / stakeholder
 database/
 ├── factories/{ProjectCharterFactory,StakeholderFactory}.php
+├── seeders/InitiationDemoSeeder.php                 # solo local; llamado desde DatabaseSeeder
 └── migrations/
     ├── 2026_12_04_000008_create_project_charters_indexes.php
     ├── 2026_12_04_000009_create_stakeholders_indexes.php
@@ -97,7 +98,7 @@ tests/
 ├── Concerns/RefreshesMongoDatabase.php                 # + project_charters, stakeholders
 ├── Unit/{ProjectCharterServiceTest,StakeholderServiceTest,InitiationDeliverableSyncTest}.php
 ├── Unit/{PhaseEngineServiceTest,ProjectPolicyTest}.php # ampliados
-└── Feature/{ProjectCharterTest,StakeholderRegistryTest,InitiationPhaseWorkflowTest,InitiationMigrationTest}.php
+└── Feature/{ProjectCharterTest,StakeholderRegistryTest,InitiationPhaseWorkflowTest,InitiationMigrationTest,InitiationDemoSeederTest}.php
 ```
 
 **Structure Decision**: Se mantiene el monolito MVC de la `003`; las piezas nuevas siguen sus convenciones (Policy + `authorize()` del Form Request, servicios `final` con `AuditService` inyectado, vistas Blade bajo `resources/views/projects/`). `CLAUDE.md` y `README.md` se actualizan al implementar.

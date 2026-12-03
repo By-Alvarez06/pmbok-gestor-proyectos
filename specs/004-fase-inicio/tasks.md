@@ -50,8 +50,8 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 - [ ] T010 Ampliar `app/Models/Project.php` con `Project.planned_end_date` (fillable, cast `date`) y relaciones `charter()` (hasOne) y `stakeholders()` (hasMany) según [data-model.md §4](data-model.md)
 - [ ] T011 Registrar `project_charters` y `stakeholders` en `tests/Concerns/RefreshesMongoDatabase.php`
 - [ ] T012 Añadir `editCharter` y `recordSponsorDecision` a `app/Policies/ProjectPolicy.php` (hace pasar T003)
-- [ ] T013 Crear `app/Contracts/PhaseSnapshotContributor.php` y registrar la etiqueta `phase.snapshot_contributors` en `app/Providers/AppServiceProvider.php`, inyectada en `PhaseEngineService`
-- [ ] T014 Ampliar `app/Services/PhaseEngineService.php`: constante `MANAGED_TEMPLATE_CODES`, `syncManagedDeliverable()`, extracción del método privado que escribe `deliverable_states` (compartido con `toggleDeliverable`), rechazo de códigos gestionados en `toggleDeliverable`, `artifacts` de los contribuyentes en `approveTransition` y `hasPendingTransition` público (hace pasar T004)
+- [ ] T013 Crear `app/Contracts/PhaseSnapshotContributor.php` y declarar la etiqueta `phase.snapshot_contributors` en `app/Providers/AppServiceProvider.php` (la inyección en el constructor se hace en T014)
+- [ ] T014 Ampliar `app/Services/PhaseEngineService.php`: constructor que recibe los contribuyentes etiquetados en T013, constante `MANAGED_TEMPLATE_CODES`, `syncManagedDeliverable()`, extracción del método privado que escribe `deliverable_states` (compartido con `toggleDeliverable`), rechazo de códigos gestionados en `toggleDeliverable`, `artifacts` de los contribuyentes en `approveTransition` y `hasPendingTransition` público (hace pasar T004)
 - [ ] T015 Crear `app/Services/InitiationDeliverableSync.php` con `recalculate(Project, ?User, string $source, ?string $ip)` según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T005)
 - [ ] T016 Añadir al `match` de `bootstrap/app.php`, antes de `proyectos*`, `proyectos/*/acta*` → `project_charter` y `proyectos/*/interesados*` → `stakeholder`
 
@@ -68,12 +68,12 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 ### Tests for User Story 1 (MANDATORY — Test-First) ⚠️
 
 - [ ] T017 [P] [US1] Crear `tests/Unit/ProjectCharterServiceTest.php` (parte de guardado): precarga desde el proyecto, cálculo de `ProjectCharter.status` (borrador / lista), `missingFields()` con etiquetas en español, conflicto de `ProjectCharter.version`, rechazo con proyecto archivado, fuera de `Inicio` o con solicitud pendiente, sincronización de `ini-acta-constitucion` y auditoría `project_charter.created` / `project_charter.updated` solo con campos cambiados
-- [ ] T018 [P] [US1] Crear `tests/Feature/ProjectCharterTest.php` (parte de edición): `GET` y `PUT /proyectos/{project}/acta` como gerente asignado; `403` + `access.denied` (`entity_type = project_charter`) para otro gerente; Superadmin ve en solo lectura y recibe `403` al guardar; validaciones de `ProjectCharter.preliminary_budget` y `ProjectCharter.preliminary_end_date`
+- [ ] T018 [P] [US1] Crear `tests/Feature/ProjectCharterTest.php` (parte de edición): `GET` y `PUT /proyectos/{project}/acta` como gerente asignado; `403` + `access.denied` (`entity_type = project_charter`) para otro gerente; Superadmin ve en solo lectura y recibe `403` al guardar; tras reasignar el proyecto, el nuevo gerente puede editar el acta y el anterior recibe `403`; validaciones de `ProjectCharter.preliminary_budget` y `ProjectCharter.preliminary_end_date`
 
 ### Implementation for User Story 1
 
 - [ ] T019 [US1] Crear `app/Http/Requests/SaveProjectCharterRequest.php` con las reglas de [contracts/http-initiation.md §1](contracts/http-initiation.md) para `ProjectCharter.objective`, `ProjectCharter.success_criteria`, `ProjectCharter.business_case`, `ProjectCharter.high_level_scope`, `ProjectCharter.milestones`, `ProjectCharter.high_level_risks`, `ProjectCharter.preliminary_budget`, `ProjectCharter.preliminary_start_date`, `ProjectCharter.preliminary_end_date`, `ProjectCharter.sponsor_name`, `ProjectCharter.sponsor_title`, `ProjectCharter.assumptions`, `ProjectCharter.constraints` y `ProjectCharter.version` (data-model.md §2), autorizando con `editCharter`
-- [ ] T020 [US1] Crear `app/Services/ProjectCharterService.php` con `save()`, `isComplete()` y `missingFields()`: actualización condicional por `ProjectCharter.version` (research R6), orden acta → `InitiationDeliverableSync::recalculate` → auditoría (hace pasar T017; `confirmVoidApproval` se completa en US3)
+- [ ] T020 [US1] Crear `app/Services/ProjectCharterService.php` con `save()`, `isComplete()` y `missingFields()`, fijando `ProjectCharter.created_by` y `ProjectCharter.updated_by` (data-model.md §2): actualización condicional por `ProjectCharter.version` (research R6), orden acta → `InitiationDeliverableSync::recalculate` → auditoría (hace pasar T017; `confirmVoidApproval` se completa en US3)
 - [ ] T021 [US1] Crear `app/Http/Controllers/ProjectCharterController.php` con `show` y `update` (delgado; `DomainException` → `withErrors(['initiation' => …])`) y registrar `projects.charter.show` y `projects.charter.update` en `routes/web.php`
 - [ ] T022 [US1] Crear `resources/views/projects/charter/show.blade.php`: `phase-stepper`, insignia de estado, resumen de campos obligatorios faltantes, formulario con `<label for>` y `aria-describedby`, campo oculto `version`, modo solo lectura cuando no hay permiso (hace pasar T018)
 - [ ] T023 [US1] Añadir en `resources/views/projects/show.blade.php` el enlace "Acta de constitución" con su estado
@@ -96,7 +96,7 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 ### Implementation for User Story 2
 
 - [ ] T026 [US2] Crear `app/Http/Requests/StakeholderRequest.php` con reglas para `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.contact`, `Stakeholder.power`, `Stakeholder.interest`, `Stakeholder.engagement_strategy` y `Stakeholder.notes` (data-model.md §3), más el aviso de duplicado de research R11, autorizando con `manage`
-- [ ] T027 [US2] Crear `app/Services/StakeholderService.php` con `create`, `update`, `delete` y `findDuplicate` según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T024)
+- [ ] T027 [US2] Crear `app/Services/StakeholderService.php` con `create`, `update`, `delete` y `findDuplicate`, fijando `Stakeholder.created_by` y `Stakeholder.updated_by` (data-model.md §3), según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T024)
 - [ ] T028 [US2] Crear `app/Http/Controllers/StakeholderController.php` (`index`, `create`, `store`, `edit`, `update`, `destroy`, comprobando que el interesado pertenece al proyecto) y registrar las 6 rutas `projects.stakeholders.*` en `routes/web.php`
 - [ ] T029 [P] [US2] Crear `resources/views/projects/stakeholders/index.blade.php`: `phase-stepper`, matriz 2×2 con `<section aria-labelledby>` por cuadrante (texto e icono, no solo color), tabla con `<caption>` y `<th scope="col">`, estado vacío y `<dialog>` de confirmación para eliminar
 - [ ] T030 [P] [US2] Crear `resources/views/projects/stakeholders/_form.blade.php`, `create.blade.php` y `edit.blade.php` con la estrategia sugerida visible y la casilla "Registrar de todos modos" cuando hay posible duplicado (hace pasar T025)
@@ -116,13 +116,13 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 
 ### Tests for User Story 3 (MANDATORY — Test-First) ⚠️
 
-- [ ] T032 [P] [US3] Ampliar `tests/Unit/ProjectCharterServiceTest.php` (parte de decisión): aprobar y devolver solo desde `lista_para_aprobacion`, versión desactualizada rechazada, `ProjectCharter.decisions` solo de añadido, copia de `ProjectCharter.preliminary_budget` / fechas a `Project.planned_budget`, `Project.planned_start_date` y `Project.planned_end_date` con auditoría `project.preliminary_data_synced`, anulación al editar un acta aprobada solo con `confirmVoidApproval` (decisión `anulada`, sin revertir datos del proyecto), sincronización de `ini-aprobacion-sponsor`
+- [ ] T032 [P] [US3] Ampliar `tests/Unit/ProjectCharterServiceTest.php` (parte de decisión): aprobar y devolver solo desde `lista_para_aprobacion`, versión desactualizada rechazada, `ProjectCharter.decisions` solo de añadido, copia de `ProjectCharter.preliminary_budget` / fechas a `Project.planned_budget`, `Project.planned_start_date` y `Project.planned_end_date` con auditoría `project.preliminary_data_synced`, anulación al editar un acta aprobada solo con `confirmVoidApproval` (decisión `anulada`, sin revertir datos del proyecto), sincronización de `ini-aprobacion-sponsor`, y `decide()` rechazado mientras haya una solicitud de paso pendiente (FR-019)
 - [ ] T033 [P] [US3] Ampliar `tests/Feature/ProjectCharterTest.php` (parte de decisión) y crear el caso del panel: `POST /proyectos/{project}/acta/decision` como Superadmin; `403` para cualquier Administrador; `decided_on` futura rechazada; `/panel` muestra contador y enlaces de actas listas y estado vacío con cero
 
 ### Implementation for User Story 3
 
 - [ ] T034 [US3] Crear `app/Http/Requests/RecordSponsorDecisionRequest.php` con reglas para `decision`, `version` y los campos de `ProjectCharter.decisions[]` (`sponsor_name`, `decided_on`, `comment`; data-model.md §2.1), autorizando con `recordSponsorDecision`
-- [ ] T035 [US3] Completar `app/Services/ProjectCharterService.php` con `decide()` y la rama `confirmVoidApproval` de `save()` (hace pasar T032)
+- [ ] T035 [US3] Completar `app/Services/ProjectCharterService.php` con `decide()` y la rama `confirmVoidApproval` de `save()`, añadiendo a `ProjectCharter.decisions` elementos con `ProjectCharter.decisions[].type`, `ProjectCharter.decisions[].charter_version`, `ProjectCharter.decisions[].recorded_by`, `ProjectCharter.decisions[].recorded_by_name` y `ProjectCharter.decisions[].recorded_at` (data-model.md §2.1) y fijando `ProjectCharter.approved_at` (hace pasar T032)
 - [ ] T036 [US3] Añadir `decide` a `app/Http/Controllers/ProjectCharterController.php` y la ruta `projects.charter.decide` en `routes/web.php`
 - [ ] T037 [US3] Ampliar `resources/views/projects/charter/show.blade.php` con el formulario de decisión (solo Superadmin y acta lista), el historial de decisiones, el motivo de la última devolución visible para el gerente y el `<dialog>` de anulación al editar un acta aprobada
 - [ ] T038 [US3] Ampliar `app/Http/Controllers/DashboardController.php` y `resources/views/dashboard.blade.php` con el contador y la lista de actas `lista_para_aprobacion` (consulta por `ProjectCharter.status`) (hace pasar T033)
@@ -135,13 +135,13 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 
 **Goal**: Los 3 entregables se ven como gestionados, el paso a Planificación congela acta e interesados y los proyectos existentes se recalculan.
 
-**Independent Test**: Escenarios 4, 11–13 de [quickstart.md](quickstart.md).
+**Independent Test**: Escenarios 4, 11–13 de [quickstart.md](quickstart.md) y `migrate:fresh --seed` en local con los 3 proyectos de demostración.
 
 **Depends on**: US1, US2 y US3.
 
 ### Tests for User Story 4 (MANDATORY — Test-First) ⚠️
 
-- [ ] T039 [P] [US4] Crear `tests/Feature/InitiationPhaseWorkflowTest.php`: de proyecto nuevo a `Planificación` sin marcado manual; `PATCH` manual de un código gestionado rechazado; bloqueo de acta e interesados con solicitud pendiente; acta en solo lectura e interesados editables tras el paso; instantánea `closed_phase_snapshots.inicio.artifacts` sin `Stakeholder.contact`; proyecto archivado bloquea todo
+- [ ] T039 [P] [US4] Crear `tests/Feature/InitiationPhaseWorkflowTest.php`: de proyecto nuevo a `Planificación` sin marcado manual; `PATCH` manual de un código gestionado rechazado; bloqueo de acta e interesados con solicitud pendiente; acta en solo lectura e interesados editables tras el paso; instantánea `closed_phase_snapshots.inicio.artifacts` sin `Stakeholder.contact`; tras un retroceso excepcional de `Planificación` a `Inicio` el acta vuelve a ser editable y conserva su aprobación hasta que se modifique; proyecto archivado bloquea todo
 - [ ] T040 [P] [US4] Crear `tests/Feature/InitiationMigrationTest.php`: proyecto en `Inicio` con las 3 marcas manuales y sin acta queda con los 3 pendientes tras ejecutar la migración; proyecto en `Planificación` intacto; ejecución repetida idempotente
 
 ### Implementation for User Story 4
@@ -150,16 +150,19 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 - [ ] T042 [US4] Crear la migración de datos `database/migrations/2026_12_04_000010_recalculate_initiation_deliverables.php` que llama a `InitiationDeliverableSync::recalculate(…, source: 'migracion_004')` para proyectos activos en `Inicio` (hace pasar T040)
 - [ ] T043 [US4] Ajustar `resources/views/projects/show.blade.php`: los entregables gestionados muestran "Se actualiza automáticamente" con enlace al acta o a interesados en lugar del formulario; mostrar `Project.planned_end_date`; resumen de `artifacts` en la instantánea de Inicio (hace pasar T039)
 
-**Checkpoint**: Todas las historias funcionan. Commit `feat(004): cierre de Inicio con instantánea y recálculo de proyectos existentes`.
+- [ ] T044 [P] [US4] Crear `tests/Feature/InitiationDemoSeederTest.php`: en entorno local `DatabaseSeeder` crea 2 gerentes y 3 proyectos del gerente A en `Inicio` (sin acta, con acta lista, con acta aprobada) con sus entregables coherentes; ejecutarlo dos veces no duplica datos; en `production` no se ejecuta
+- [ ] T045 [US4] Crear `database/seeders/InitiationDemoSeeder.php` (idempotente, usa los servicios de la spec para que entregables y auditoría queden coherentes), llamarlo desde `database/seeders/DatabaseSeeder.php` solo en entorno local y añadir `SEED_DEMO_PASSWORD` a `.env.example` (hace pasar T044)
+
+**Checkpoint**: Todas las historias funcionan y la spec es demostrable con datos semilla. Commit `feat(004): cierre de Inicio con instantánea, recálculo de proyectos existentes y semilla de demostración`.
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T044 [P] Revisión WCAG 2.2 AA manual de las pantallas nuevas (teclado, foco visible, contraste, lector de pantalla en la matriz) y corrección de lo encontrado
-- [ ] T045 [P] Actualizar `CLAUDE.md` (estado de la `004`, colecciones nuevas, punto de extensión `syncManagedDeliverable` y `PhaseSnapshotContributor`) y `README.md` (tabla de specs y rutas nuevas)
-- [ ] T046 Recorrer los 13 escenarios de [quickstart.md](quickstart.md) en local
-- [ ] T047 Ejecutar Pint, Larastan y Pest con `--min=80` y confirmar cobertura ≥ 80 % por clase en los servicios y la Policy tocados; abrir el PR y verificar el comentario automático y el Quality Gate
+- [ ] T046 [P] Revisión WCAG 2.2 AA manual de las pantallas nuevas (teclado, foco visible, contraste, lector de pantalla en la matriz) y corrección de lo encontrado
+- [ ] T047 [P] Actualizar `CLAUDE.md` (estado de la `004`, colecciones nuevas, punto de extensión `syncManagedDeliverable` y `PhaseSnapshotContributor`) y `README.md` (tabla de specs y rutas nuevas)
+- [ ] T048 Recorrer los 13 escenarios de [quickstart.md](quickstart.md) en local
+- [ ] T049 Ejecutar Pint, Larastan y Pest con `--min=80` y confirmar cobertura ≥ 80 % por clase en los servicios y la Policy tocados; abrir el PR y verificar el comentario automático y el Quality Gate
 
 ---
 

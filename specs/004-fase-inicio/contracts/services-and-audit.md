@@ -76,3 +76,4 @@ Precondiciones comunes de escritura (lanzan `DomainException` en español): proy
 | `tests/Feature/StakeholderRegistryTest.php` | CRUD, matriz, aislamiento, bloqueo con solicitud pendiente |
 | `tests/Feature/InitiationPhaseWorkflowTest.php` | De proyecto nuevo a `Planificación` sin marcado manual; acta en solo lectura después; panel PMO |
 | `tests/Feature/InitiationMigrationTest.php` | Recalcular proyectos en `Inicio` con marcas manuales previas |
+| `tests/Feature/InitiationDemoSeederTest.php` | Semilla de demostración local, idempotente y ausente en producción |
