@@ -65,6 +65,11 @@ final class ProjectPolicy
             && $project->current_phase === ProjectPhase::Inicio;
     }
 
+    public function viewPortfolioCmi(User $actor): bool
+    {
+        return $actor->isActive() && $actor->isSuperadmin();
+    }
+
     public function reviewPhaseTransition(User $actor, Project $project): bool
     {
         return $actor->isActive()

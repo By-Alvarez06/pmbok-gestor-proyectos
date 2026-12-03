@@ -2,6 +2,7 @@
 <nav aria-label="Secciones del proyecto" class="flex flex-wrap gap-2 text-sm">
     @foreach ([
         'projects.show' => 'Resumen y fases',
+        'projects.cmi.show' => 'Cuadro de mando',
         'projects.charter.show' => 'Acta de constitución',
         'projects.stakeholders.index' => 'Interesados ('.$project->stakeholders()->count().')',
     ] as $routeName => $label)

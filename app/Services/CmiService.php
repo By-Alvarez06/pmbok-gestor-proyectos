@@ -72,7 +72,8 @@ final class CmiService
             $key = $project->isArchived() ? 'archivado' : $project->current_phase->value;
             $byPhase[$key]++;
 
-            $managerName = $managers->get((string) $project->manager_id)?->name ?? self::NO_MANAGER;
+            $manager = $managers->get((string) $project->manager_id);
+            $managerName = $manager instanceof User ? $manager->name : self::NO_MANAGER;
             $byManager[$managerName] ??= ['manager' => $managerName, 'total' => 0, 'alerts' => 0];
             $byManager[$managerName]['total']++;
 
@@ -96,12 +97,13 @@ final class CmiService
 
     private function daysInPhase(Project $project, CarbonInterface $now): int
     {
-        $entered = PhaseTransition::query()
+        $approval = PhaseTransition::query()
             ->where('project_id', (string) $project->getKey())
             ->where('status', PhaseTransitionStatus::Aprobada->value)
             ->where('to_phase', $project->current_phase->value)
             ->orderByDesc('decided_at')
-            ->first()?->decided_at ?? $project->created_at;
+            ->first();
+        $entered = $approval instanceof PhaseTransition ? $approval->decided_at : $project->getAttribute('created_at');
 
         return $entered instanceof CarbonInterface ? max(0, (int) $entered->diffInDays($now, true)) : 0;
     }

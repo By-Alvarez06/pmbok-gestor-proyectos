@@ -48,6 +48,12 @@
                             </li>
                         @endif
                         @if (auth()->user()?->isSuperadmin())
+                            <li>
+                                <a href="{{ route('cmi.portfolio') }}"
+                                   class="inline-flex min-h-10 items-center rounded-md px-3 py-2 text-slate-800 hover:bg-slate-100 hover:text-slate-950">
+                                    CMI
+                                </a>
+                            </li>
                             @if (Route::has('admin.users.index'))
                                 <li>
                                     <a href="{{ route('admin.users.index') }}"
