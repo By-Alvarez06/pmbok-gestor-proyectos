@@ -100,3 +100,59 @@ it('enlaza el acta desde la ficha del proyecto', function (): void {
         ->assertOk()
         ->assertSee($this->url, false);
 });
+
+it('permite al Superadmin registrar la aprobación y la muestra en el historial', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+    ProjectCharter::factory()->ready()->create(['project_id' => (string) $this->project->getKey()]);
+
+    $this->actingAs($superadmin)->get($this->url)->assertOk()->assertSee('Registrar la decisión del sponsor');
+
+    $this->actingAs($superadmin)->post($this->url.'/decision', [
+        'decision' => 'aprobar',
+        'version' => 1,
+        'sponsor_name' => 'María Torres',
+        'decided_on' => now()->format('Y-m-d'),
+        'comment' => 'Aprobada en comité directivo.',
+    ])->assertRedirect($this->url);
+
+    $this->actingAs($this->manager)->get($this->url)
+        ->assertSee('Aprobada')
+        ->assertSee('Historial de decisiones')
+        ->assertSee('Aprobada en comité directivo.');
+});
+
+it('muestra al gerente el motivo de una devolución', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+    ProjectCharter::factory()->ready()->create(['project_id' => (string) $this->project->getKey()]);
+
+    $this->actingAs($superadmin)->post($this->url.'/decision', [
+        'decision' => 'devolver', 'version' => 1, 'sponsor_name' => 'María Torres',
+        'decided_on' => now()->format('Y-m-d'), 'comment' => 'Falta detallar el alcance.',
+    ])->assertRedirect($this->url);
+
+    $this->actingAs($this->manager)->get($this->url)->assertSee('El sponsor devolvió el acta')->assertSee('Falta detallar el alcance.');
+});
+
+it('niega la decisión a un Administrador y rechaza fechas futuras', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+    ProjectCharter::factory()->ready()->create(['project_id' => (string) $this->project->getKey()]);
+    $payload = ['decision' => 'aprobar', 'version' => 1, 'sponsor_name' => 'X', 'decided_on' => now()->addDay()->format('Y-m-d'), 'comment' => 'Comentario'];
+
+    $this->actingAs($this->manager)->post($this->url.'/decision', $payload)->assertForbidden();
+    $this->actingAs($superadmin)->post($this->url.'/decision', $payload)->assertSessionHasErrors('decided_on');
+});
+
+it('lista en el panel las actas pendientes de aprobación', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+
+    $this->actingAs($superadmin)->get('/panel')
+        ->assertSee('Actas pendientes de aprobación: 0')
+        ->assertSee('No hay actas de constitución esperando');
+
+    ProjectCharter::factory()->ready()->create(['project_id' => (string) $this->project->getKey()]);
+
+    $this->actingAs($superadmin)->get('/panel')
+        ->assertSee('Actas pendientes de aprobación: 1')
+        ->assertSee($this->url, false);
+    $this->actingAs($this->manager)->get('/panel')->assertDontSee('Actas pendientes');
+});

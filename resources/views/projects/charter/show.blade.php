@@ -73,6 +73,14 @@
             </div>
         @endif
 
+        @php($lastDecision = $charter?->latestDecision())
+        @if ($lastDecision && $lastDecision['type'] === \App\Enums\CharterDecisionType::Devuelta->value && $status === CharterStatus::Borrador)
+            <div role="status" class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                <p class="font-semibold">El sponsor devolvió el acta el {{ $lastDecision['decided_on'] }}.</p>
+                <p class="mt-1">Motivo: {{ $lastDecision['comment'] }}</p>
+            </div>
+        @endif
+
         @if (! $charter && $readOnly)
             <section aria-labelledby="sin-acta" class="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
                 <h2 id="sin-acta" class="text-base font-semibold text-slate-950">Aún no hay acta de constitución</h2>
@@ -140,6 +148,64 @@
             </form>
         @endif
 
+
+        @if ($canDecide)
+            <section aria-labelledby="decision-titulo" class="space-y-4 rounded-xl border border-sky-200 bg-white p-6 shadow-xs">
+                <div>
+                    <h2 id="decision-titulo" class="text-lg font-semibold text-slate-950">Registrar la decisión del sponsor</h2>
+                    <p class="mt-1 text-sm text-slate-700">Registra, en nombre del sponsor, si aprueba el acta o la devuelve al gerente con observaciones.</p>
+                </div>
+                <form method="POST" action="{{ route('projects.charter.decide', $project) }}" class="space-y-5" novalidate>
+                    @csrf
+                    <input type="hidden" name="version" value="{{ $charter->version }}">
+                    <fieldset>
+                        <legend class="text-sm font-semibold text-slate-900">Decisión <span aria-hidden="true" class="text-rose-700">*</span><span class="sr-only">(obligatorio)</span></legend>
+                        <div class="mt-2 flex flex-wrap gap-4">
+                            @foreach (['aprobar' => 'Aprobar el acta', 'devolver' => 'Devolver con observaciones'] as $option => $optionLabel)
+                                <label class="inline-flex min-h-11 items-center gap-2 text-sm text-slate-900">
+                                    <input type="radio" name="decision" value="{{ $option }}" @checked(old('decision') === $option) class="size-5 border-slate-400"
+                                           @error('decision') aria-invalid="true" aria-describedby="decision-error" @enderror>
+                                    {{ $optionLabel }}
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('decision')
+                            <p id="decision-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">{{ $message }}</p>
+                        @enderror
+                    </fieldset>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <x-form-field name="sponsor_name" id="decision_sponsor_name" label="Nombre del sponsor" :required="true" :value="$charter->sponsor_name" autocomplete="off" />
+                        <x-form-field name="decided_on" id="decision_decided_on" label="Fecha de la decisión" type="date" :required="true" :value="now()->format('Y-m-d')" :attrs="['max' => now()->format('Y-m-d')]" />
+                    </div>
+                    <x-form-field name="comment" id="decision_comment" label="Comentario o motivo de la devolución" type="textarea" :required="true"
+                                  hint="Entre 5 y 1000 caracteres. Si devuelves el acta, explica qué debe corregir el gerente." />
+                    <button type="submit" class="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                        Registrar decisión
+                    </button>
+                </form>
+            </section>
+        @endif
+
+        @if ($charter && $charter->decisionList() !== [])
+            <section aria-labelledby="historial-titulo" class="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+                <h2 id="historial-titulo" class="text-lg font-semibold text-slate-950">Historial de decisiones</h2>
+                <ol class="space-y-3">
+                    @foreach (array_reverse($charter->decisionList()) as $decision)
+                        @php($decisionType = \App\Enums\CharterDecisionType::tryFrom((string) ($decision['type'] ?? '')))
+                        <li class="rounded-lg border border-slate-200 p-4 text-sm">
+                            <p class="font-semibold text-slate-950">{{ $decisionType?->label() ?? 'Decisión' }}</p>
+                            <p class="text-slate-700">
+                                @if ($decision['sponsor_name'] ?? null)
+                                    Sponsor: {{ $decision['sponsor_name'] }} · Fecha: {{ $decision['decided_on'] }} ·
+                                @endif
+                                Registrada por {{ $decision['recorded_by_name'] ?? 'Sistema' }} sobre la versión {{ $decision['charter_version'] ?? '—' }}
+                            </p>
+                            <p class="mt-1 text-slate-900">{{ $decision['comment'] ?? '' }}</p>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
     </div>
 
     <x-confirm-dialog id="confirm-charter-dialog" title="Confirmar cambio en el acta" />

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\CharterDecisionType;
 use App\Enums\CharterStatus;
+use App\Http\Requests\RecordSponsorDecisionRequest;
 use App\Http\Requests\SaveProjectCharterRequest;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\PhaseEngineService;
 use App\Services\ProjectCharterService;
+use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,5 +78,32 @@ final class ProjectCharterController extends Controller
             : 'Borrador del acta guardado. Completa los campos obligatorios pendientes para enviarla a aprobación.';
 
         return to_route('projects.charter.show', $project)->with('status', $message);
+    }
+
+    public function decide(RecordSponsorDecisionRequest $request, Project $project): RedirectResponse
+    {
+        /** @var User $actor */
+        $actor = $request->user();
+        $validated = $request->validated();
+        $approve = $validated['decision'] === 'aprobar';
+
+        try {
+            $this->charterService->decide(
+                actor: $actor,
+                project: $project,
+                type: $approve ? CharterDecisionType::Aprobada : CharterDecisionType::Devuelta,
+                version: (int) $validated['version'],
+                sponsorName: (string) $validated['sponsor_name'],
+                decidedOn: CarbonImmutable::parse((string) $validated['decided_on'], 'UTC'),
+                comment: (string) $validated['comment'],
+                ipAddress: $request->ip(),
+            );
+        } catch (DomainException $exception) {
+            return back()->withInput()->withErrors(['initiation' => $exception->getMessage()]);
+        }
+
+        return to_route('projects.charter.show', $project)->with('status', $approve
+            ? 'Aprobación del sponsor registrada. El presupuesto y las fechas se copiaron al proyecto.'
+            : 'Acta devuelta al gerente con observaciones.');
     }
 }

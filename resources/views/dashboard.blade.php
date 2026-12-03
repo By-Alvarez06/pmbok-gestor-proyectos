@@ -16,6 +16,29 @@
             </p>
         </div>
 
+        @if ($user->isSuperadmin())
+            <section aria-labelledby="actas-pendientes" class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+                <h2 id="actas-pendientes" class="text-lg font-semibold text-slate-950">Actas pendientes de aprobación: {{ $pendingCharters->count() }}</h2>
+                @if ($pendingCharters->isEmpty())
+                    <p class="mt-2 text-sm text-slate-700">No hay actas de constitución esperando la decisión del sponsor.</p>
+                @else
+                    <ul class="mt-3 space-y-2 text-sm">
+                        @foreach ($pendingCharters as $pendingCharter)
+                            @php($charterProject = $charterProjects->get((string) $pendingCharter->project_id))
+                            @if ($charterProject)
+                                <li>
+                                    <a href="{{ route('projects.charter.show', $charterProject) }}" class="font-semibold text-blue-900 underline underline-offset-2 hover:text-blue-700">
+                                        {{ $charterProject->code }} · {{ $charterProject->name }}
+                                    </a>
+                                    <span class="text-slate-700">· lista desde {{ $pendingCharter->updated_at?->format('Y-m-d') }}</span>
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        @endif
+
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             @if (Route::has('projects.index'))
                 <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">

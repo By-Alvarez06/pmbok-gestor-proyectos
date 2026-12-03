@@ -157,6 +157,79 @@ final class ProjectCharterService
     }
 
     /**
+     * Registra en nombre del sponsor la aprobación o devolución de un acta lista (FR-011 a FR-014).
+     */
+    public function decide(
+        User $actor,
+        Project $project,
+        CharterDecisionType $type,
+        int $version,
+        string $sponsorName,
+        CarbonImmutable $decidedOn,
+        string $comment,
+        ?string $ipAddress = null,
+    ): ProjectCharter {
+        if ($type === CharterDecisionType::Anulada) {
+            throw new DomainException('La anulación solo se produce al editar un acta aprobada.');
+        }
+
+        $this->assertCharterWritable($project);
+        $charter = $this->findFor($project);
+
+        if (! $charter instanceof ProjectCharter || $charter->status !== CharterStatus::ListaParaAprobacion) {
+            throw new DomainException('Solo puede registrarse la decisión del sponsor sobre un acta lista para aprobación.');
+        }
+
+        $this->assertVersion($charter, $version);
+
+        $approved = $type === CharterDecisionType::Aprobada;
+        $newStatus = $approved ? CharterStatus::Aprobada : CharterStatus::Borrador;
+        $decision = [
+            'type' => $type->value,
+            'sponsor_name' => trim($sponsorName),
+            'decided_on' => $decidedOn->format('Y-m-d'),
+            'comment' => trim($comment),
+            'charter_version' => $charter->version,
+            'recorded_by' => (string) $actor->getKey(),
+            'recorded_by_name' => $actor->name,
+            'recorded_at' => CarbonImmutable::now('UTC')->toIso8601String(),
+        ];
+
+        $this->updateIfVersion($charter, [
+            'status' => $newStatus->value,
+            'approved_at' => $approved ? now('UTC') : null,
+            'decisions' => [...$charter->decisionList(), $decision],
+            'updated_by' => (string) $actor->getKey(),
+        ]);
+
+        $this->auditService->record(
+            actor: $actor,
+            action: $approved ? 'project_charter.approved' : 'project_charter.returned',
+            entityType: 'project_charter',
+            entityId: (string) $charter->getKey(),
+            oldValues: ['status' => CharterStatus::ListaParaAprobacion->value],
+            newValues: [
+                'status' => $newStatus->value,
+                'sponsor_name' => $decision['sponsor_name'],
+                'decided_on' => $decision['decided_on'],
+                'comment' => $decision['comment'],
+                'charter_version' => $decision['charter_version'],
+            ],
+            ipAddress: $ipAddress,
+        );
+
+        $charter->refresh();
+
+        if ($approved) {
+            $this->syncPreliminaryData($actor, $project, $charter, $ipAddress);
+        }
+
+        $this->deliverableSync->recalculate($project, $actor, 'acta', $ipAddress);
+
+        return $charter;
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function isComplete(array $attributes): bool
@@ -183,6 +256,40 @@ final class ProjectCharterService
         }
 
         return $missing;
+    }
+
+    /**
+     * Copia presupuesto y fechas del acta aprobada al proyecto (FR-013).
+     */
+    private function syncPreliminaryData(User $actor, Project $project, ProjectCharter $charter, ?string $ipAddress): void
+    {
+        $format = static fn (mixed $date): ?string => $date instanceof CarbonInterface ? $date->format('Y-m-d') : null;
+        $old = [
+            'planned_budget' => $project->planned_budget,
+            'planned_start_date' => $format($project->planned_start_date),
+            'planned_end_date' => $format($project->planned_end_date),
+        ];
+        $new = [
+            'planned_budget' => $charter->preliminary_budget,
+            'planned_start_date' => $format($charter->preliminary_start_date),
+            'planned_end_date' => $format($charter->preliminary_end_date),
+        ];
+
+        $project->update([
+            'planned_budget' => $charter->preliminary_budget,
+            'planned_start_date' => $charter->preliminary_start_date,
+            'planned_end_date' => $charter->preliminary_end_date,
+        ]);
+
+        $this->auditService->record(
+            actor: $actor,
+            action: 'project.preliminary_data_synced',
+            entityType: 'project',
+            entityId: (string) $project->getKey(),
+            oldValues: $old,
+            newValues: $new,
+            ipAddress: $ipAddress,
+        );
     }
 
     private function assertCharterWritable(Project $project): void

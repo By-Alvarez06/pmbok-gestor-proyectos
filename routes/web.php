@@ -49,6 +49,7 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
 
         Route::get('/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
         Route::put('/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
+        Route::post('/{project}/acta/decision', [ProjectCharterController::class, 'decide'])->name('charter.decide');
 
         Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
         Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');
