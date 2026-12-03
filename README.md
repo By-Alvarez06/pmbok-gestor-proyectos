@@ -4,13 +4,14 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 
 ---
 
-## 1. Estado actual del proyecto (specs implementadas `001`–`003`)
+## 1. Estado actual del proyecto (specs implementadas `001`–`004`)
 
 | Spec | Rama / Estado | Alcance implementado |
 |---|---|---|
 | `001-base-y-ci` | Integrada en `main` | Esqueleto **Laravel 13** (PHP 8.4-FPM en Docker) + **MongoDB 8.0**, Tailwind CSS v4, vistas públicas de estado (`/`, `/estado`, `/health`), Pint, Larastan nivel 6, Pest + PCOV, SonarQube Quality Gate y comentario automático en PR. |
 | `002-usuarios-roles` | Integrada en `main` | Autenticación propia por sesión (`/login`, `/logout`, `/contrasena/olvide`), roles (`Superadmin` / `Administrador`), gestión de usuarios (`/admin/usuarios*`) con protección al último Superadmin activo, aislamiento base por proyecto (`ProjectPolicy` + `Project::visibleTo()`), captura `403` (`access.denied`) y bitácora inmutable `audit_logs` (`/admin/auditoria`). |
 | `003-portafolio-fases` | Implementada en `003-portafolio-fases` | Alta, edición y reasignación de gerente en proyectos (`/admin/proyectos/*`), filtros combinados del portafolio (`/proyectos`), catálogo configurable de entregables por fase vinculados a los 8 dominios de desempeño PMBOK 7 (`/admin/entregables/*` con 15 entregables semilla), motor secuencial estricto de las 5 fases (`PhaseEngineService`), aprobación/rechazo/retroceso excepcional con snapshot congelado, archivo en solo lectura al aprobar `Cierre` e indicador guiado WCAG 2.2 AA (`phase-stepper.blade.php`). |
+| `004-fase-inicio` | Implementada en `004-fase-inicio` | Acta de constitución con estados `borrador` → `lista_para_aprobacion` → `aprobada` y bloqueo optimista por versión (`/proyectos/{id}/acta`), decisión del sponsor registrada por el Superadmin con historial y copia de presupuesto y fechas al proyecto, registro de interesados con matriz de poder e interés 2×2 accesible (`/proyectos/{id}/interesados`), entregables de Inicio sincronizados automáticamente por el motor de fases, instantánea de acta e interesados al pasar a Planificación y actas pendientes en el panel PMO. |
 
 ---
 
@@ -54,6 +55,7 @@ docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan migrate:fresh -
 2. **Catálogo base PMBOK 7** (`PhaseDeliverableTemplateSeeder`):
    - `15` entregables distribuidos en las 5 fases (`Inicio`, `Planificación`, `Ejecución`, `Seguimiento y control`, `Cierre`) vinculados a los 8 dominios de desempeño del PMBOK 7.ª edición.
    - Ejecutar `php artisan db:seed --force` nuevamente es idempotente y no duplica usuarios ni plantillas.
+3. **Demostración de Inicio** (`InitiationDemoSeeder`, **solo con `APP_ENV=local`**): gerentes `gerente.a@pmbok.local` y `gerente.b@pmbok.local` (contraseña `SEED_DEMO_PASSWORD`, por defecto `DemoGerente2026!`) y tres proyectos del gerente A en `Inicio`: `DEMO-INI-1` sin acta, `DEMO-INI-2` con acta lista para aprobación y `DEMO-INI-3` con acta aprobada.
 
 *(Nota sobre permisos en Docker Linux: usar `-u 1000:1000 -e HOME=/tmp` evita generar caches o artefactos propiedad de `root` en la carpeta del proyecto.)*
 
@@ -78,6 +80,8 @@ Expone SonarQube Community en `http://localhost:9000` respaldado por PostgreSQL.
 | Autenticado | `http://localhost:8000/panel` | Panel inicial según rol (y conteo de pasos pendientes para Superadmin) |
 | Autenticado | `http://localhost:8000/proyectos` | Portafolio filtrado (`Superadmin` ve todos en lectura; `Administrador` solo los suyos) |
 | Autenticado | `http://localhost:8000/proyectos/{id}` | Indicador de 5 fases, entregables activos, transiciones e historial |
+| Autenticado | `http://localhost:8000/proyectos/{id}/acta` | Acta de constitución (edita el gerente en `Inicio`; el Superadmin registra la decisión del sponsor) |
+| Autenticado | `http://localhost:8000/proyectos/{id}/interesados` | Registro de interesados y matriz de poder e interés |
 | Superadmin | `http://localhost:8000/admin/usuarios` | Alta, edición, cambio de rol y activación/desactivación de cuentas |
 | Superadmin | `http://localhost:8000/admin/proyectos/crear` | Registro de proyecto en `Inicio` con asignación de gerente activo `Administrador` |
 | Superadmin | `http://localhost:8000/admin/entregables` | Catálogo configurable de entregables por fase y dominios PMBOK 7 |
@@ -132,7 +136,7 @@ El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los prin
 
 | ID | Rama | Spec | Depende de |
 |---|---|---|---|
-| `004` | `004-fase-inicio` | Fase de Inicio (acta de constitución, interesados, sponsor) | `003` |
+| `004` | `004-fase-inicio` | Fase de Inicio (acta de constitución, interesados, sponsor) — **implementada** | `003` |
 | `005` | `005-cmi-basico` | CMI básico de proyecto y de portafolio | `004` |
 | `006` | `006-fase-planificacion` | Fase de Planificación y líneas base | `004` |
 | `007` | `007-fase-ejecucion` | Fase de Ejecución (Kanban, horas, costos reales, incidentes) | `006` |

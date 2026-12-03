@@ -160,7 +160,7 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T046 [P] Revisión WCAG 2.2 AA manual de las pantallas nuevas (teclado, foco visible, contraste, lector de pantalla en la matriz) y corrección de lo encontrado
-- [ ] T047 [P] Actualizar `CLAUDE.md` (estado de la `004`, colecciones nuevas, punto de extensión `syncManagedDeliverable` y `PhaseSnapshotContributor`) y `README.md` (tabla de specs y rutas nuevas)
+- [x] T047 [P] Actualizar `CLAUDE.md` (estado de la `004`, colecciones nuevas, punto de extensión `syncManagedDeliverable` y `PhaseSnapshotContributor`) y `README.md` (tabla de specs y rutas nuevas)
 - [ ] T048 Recorrer los 13 escenarios de [quickstart.md](quickstart.md) en local
 - [ ] T049 Ejecutar Pint, Larastan y Pest con `--min=80` y confirmar cobertura ≥ 80 % por clase en los servicios y la Policy tocados; abrir el PR y verificar el comentario automático y el Quality Gate
 
