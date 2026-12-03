@@ -3,7 +3,7 @@
     @foreach ([
         'projects.show' => 'Resumen y fases',
         'projects.charter.show' => 'Acta de constitución',
-        'projects.stakeholders.index' => 'Interesados',
+        'projects.stakeholders.index' => 'Interesados ('.$project->stakeholders()->count().')',
     ] as $routeName => $label)
         @if (Route::has($routeName))
             <a href="{{ route($routeName, $project) }}"

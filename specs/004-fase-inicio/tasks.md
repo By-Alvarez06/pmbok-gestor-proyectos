@@ -90,17 +90,17 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 
 ### Tests for User Story 2 (MANDATORY — Test-First) ⚠️
 
-- [ ] T024 [P] [US2] Crear `tests/Unit/StakeholderServiceTest.php`: los 4 cuadrantes, estrategia sugerida cuando `Stakeholder.engagement_strategy` llega vacía, `findDuplicate()` sin distinguir mayúsculas ni espacios, sincronización de `ini-registro-interesados` al crear el primero y al borrar el último, edición permitida fuera de `Inicio` sin sincronizar, rechazo con archivado o solicitud pendiente, auditoría `stakeholder.*` con `Stakeholder.contact` enmascarado
-- [ ] T025 [P] [US2] Crear `tests/Feature/StakeholderRegistryTest.php`: CRUD HTTP como gerente, estado vacío, aviso de duplicado y `confirm_duplicate`, `404` con `{stakeholder}` de otro proyecto, `403` + `access.denied` (`entity_type = stakeholder`) para otro gerente, Superadmin en solo lectura
+- [x] T024 [P] [US2] Crear `tests/Unit/StakeholderServiceTest.php`: los 4 cuadrantes, estrategia sugerida cuando `Stakeholder.engagement_strategy` llega vacía, `findDuplicate()` sin distinguir mayúsculas ni espacios, sincronización de `ini-registro-interesados` al crear el primero y al borrar el último, edición permitida fuera de `Inicio` sin sincronizar, rechazo con archivado o solicitud pendiente, auditoría `stakeholder.*` con `Stakeholder.contact` enmascarado
+- [x] T025 [P] [US2] Crear `tests/Feature/StakeholderRegistryTest.php`: CRUD HTTP como gerente, estado vacío, aviso de duplicado y `confirm_duplicate`, `404` con `{stakeholder}` de otro proyecto, `403` + `access.denied` (`entity_type = stakeholder`) para otro gerente, Superadmin en solo lectura
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] Crear `app/Http/Requests/StakeholderRequest.php` con reglas para `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.contact`, `Stakeholder.power`, `Stakeholder.interest`, `Stakeholder.engagement_strategy` y `Stakeholder.notes` (data-model.md §3), más el aviso de duplicado de research R11, autorizando con `manage`
-- [ ] T027 [US2] Crear `app/Services/StakeholderService.php` con `create`, `update`, `delete` y `findDuplicate`, fijando `Stakeholder.created_by` y `Stakeholder.updated_by` (data-model.md §3), según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T024)
-- [ ] T028 [US2] Crear `app/Http/Controllers/StakeholderController.php` (`index`, `create`, `store`, `edit`, `update`, `destroy`, comprobando que el interesado pertenece al proyecto) y registrar las 6 rutas `projects.stakeholders.*` en `routes/web.php`
-- [ ] T029 [P] [US2] Crear `resources/views/projects/stakeholders/index.blade.php`: `phase-stepper`, matriz 2×2 con `<section aria-labelledby>` por cuadrante (texto e icono, no solo color), tabla con `<caption>` y `<th scope="col">`, estado vacío y `<dialog>` de confirmación para eliminar
-- [ ] T030 [P] [US2] Crear `resources/views/projects/stakeholders/_form.blade.php`, `create.blade.php` y `edit.blade.php` con la estrategia sugerida visible y la casilla "Registrar de todos modos" cuando hay posible duplicado (hace pasar T025)
-- [ ] T031 [US2] Añadir en `resources/views/projects/show.blade.php` el enlace "Interesados" con el número registrado
+- [x] T026 [US2] Crear `app/Http/Requests/StakeholderRequest.php` con reglas para `Stakeholder.name`, `Stakeholder.role`, `Stakeholder.organization`, `Stakeholder.contact`, `Stakeholder.power`, `Stakeholder.interest`, `Stakeholder.engagement_strategy` y `Stakeholder.notes` (data-model.md §3), más el aviso de duplicado de research R11, autorizando con `manage`
+- [x] T027 [US2] Crear `app/Services/StakeholderService.php` con `create`, `update`, `delete` y `findDuplicate`, fijando `Stakeholder.created_by` y `Stakeholder.updated_by` (data-model.md §3), según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T024)
+- [x] T028 [US2] Crear `app/Http/Controllers/StakeholderController.php` (`index`, `create`, `store`, `edit`, `update`, `destroy`, comprobando que el interesado pertenece al proyecto) y registrar las 6 rutas `projects.stakeholders.*` en `routes/web.php`
+- [x] T029 [P] [US2] Crear `resources/views/projects/stakeholders/index.blade.php`: `phase-stepper`, matriz 2×2 con `<section aria-labelledby>` por cuadrante (texto e icono, no solo color), tabla con `<caption>` y `<th scope="col">`, estado vacío y `<dialog>` de confirmación para eliminar
+- [x] T030 [P] [US2] Crear `resources/views/projects/stakeholders/_form.blade.php`, `create.blade.php` y `edit.blade.php` con la estrategia sugerida visible y la casilla "Registrar de todos modos" cuando hay posible duplicado (hace pasar T025)
+- [x] T031 [US2] Añadir en `resources/views/projects/show.blade.php` el enlace "Interesados" con el número registrado
 
 **Checkpoint**: US1 y US2 funcionan por separado. Commit `feat(004): registro de interesados y matriz de poder e interés`.
 
