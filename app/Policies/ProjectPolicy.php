@@ -51,6 +51,20 @@ final class ProjectPolicy
             && (string) $project->manager_id === (string) $actor->getKey();
     }
 
+    public function editCharter(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project)
+            && $project->current_phase === ProjectPhase::Inicio;
+    }
+
+    public function recordSponsorDecision(User $actor, Project $project): bool
+    {
+        return $actor->isActive()
+            && $actor->isSuperadmin()
+            && $project->isActive()
+            && $project->current_phase === ProjectPhase::Inicio;
+    }
+
     public function reviewPhaseTransition(User $actor, Project $project): bool
     {
         return $actor->isActive()

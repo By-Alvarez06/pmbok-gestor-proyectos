@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use MongoDB\Laravel\Eloquent\Model;
 
 /**
@@ -25,11 +26,13 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property ProjectPhase $current_phase
  * @property string|null $summary
  * @property CarbonInterface|null $planned_start_date
+ * @property CarbonInterface|null $planned_end_date
  * @property float|null $planned_budget
  * @property array<string, array<string, mixed>> $deliverable_states
  * @property array<string, array<string, mixed>> $closed_phase_snapshots
  * @property CarbonInterface|null $closed_at
  * @property-read User|null $manager
+ * @property-read ProjectCharter|null $charter
  */
 class Project extends Model
 {
@@ -49,6 +52,7 @@ class Project extends Model
         'current_phase',
         'summary',
         'planned_start_date',
+        'planned_end_date',
         'planned_budget',
         'deliverable_states',
         'closed_phase_snapshots',
@@ -72,6 +76,7 @@ class Project extends Model
             'status' => ProjectStatus::class,
             'current_phase' => ProjectPhase::class,
             'planned_start_date' => 'date',
+            'planned_end_date' => 'date',
             'planned_budget' => 'float',
             'closed_at' => 'datetime',
         ];
@@ -91,6 +96,22 @@ class Project extends Model
     public function phaseTransitions(): HasMany
     {
         return $this->hasMany(PhaseTransition::class, 'project_id', '_id');
+    }
+
+    /**
+     * @return HasOne<ProjectCharter, $this>
+     */
+    public function charter(): HasOne
+    {
+        return $this->hasOne(ProjectCharter::class, 'project_id', '_id');
+    }
+
+    /**
+     * @return HasMany<Stakeholder, $this>
+     */
+    public function stakeholders(): HasMany
+    {
+        return $this->hasMany(Stakeholder::class, 'project_id', '_id');
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Enums\PhaseTransitionStatus;
 use App\Enums\ProjectPhase;
-use App\Models\PhaseDeliverableTemplate;
 use App\Models\PhaseTransition;
 use App\Models\Project;
 use App\Models\User;
@@ -37,10 +36,7 @@ it('muestra el indicador guiado de 5 fases, lista de pendientes, resumen de fase
 
     // Completa Inicio y avanza a Planificación
     $engine = new PhaseEngineService(new AuditService);
-    foreach (PhaseDeliverableTemplate::query()->where('phase', ProjectPhase::Inicio->value)->get() as $template) {
-        $engine->toggleDeliverable($manager, $project, $template, true, 'Aprobado comité');
-        $project->refresh();
-    }
+    completeCurrentPhaseDeliverables($engine, $manager, $project, 'Aprobado comité');
     $req = $engine->requestTransition($manager, $project, 'Inicio terminado');
     $engine->approveTransition($superadmin, $req, 'Paso aprobado a Planificación');
     $project->refresh();

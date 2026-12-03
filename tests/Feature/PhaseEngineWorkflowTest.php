@@ -10,6 +10,7 @@ use App\Models\PhaseDeliverableTemplate;
 use App\Models\PhaseTransition;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\PhaseEngineService;
 use Database\Seeders\PhaseDeliverableTemplateSeeder;
 use Tests\Concerns\RefreshesMongoDatabase;
 
@@ -43,6 +44,15 @@ it('ejecuta el flujo completo de fases desde Inicio hasta Cierre archivado con b
 
     // Completa todos los entregables obligatorios de Inicio
     foreach ($inicioRequired as $template) {
+        if (PhaseEngineService::isManaged($template)) {
+            $this->actingAs($manager)
+                ->patch('/proyectos/'.$project->getKey().'/entregables/'.$template->getKey(), ['completed' => '1'])
+                ->assertSessionHasErrors('transition');
+            app(PhaseEngineService::class)->syncManagedDeliverable($project->fresh(), $template->code, true, $manager, 'Sincronizado', 'prueba');
+
+            continue;
+        }
+
         $this->actingAs($manager)
             ->patch('/proyectos/'.$project->getKey().'/entregables/'.$template->getKey(), [
                 'completed' => '1',
@@ -111,6 +121,12 @@ it('ejecuta el flujo completo de fases desde Inicio hasta Cierre archivado con b
             ->get();
 
         foreach ($required as $template) {
+            if (PhaseEngineService::isManaged($template)) {
+                app(PhaseEngineService::class)->syncManagedDeliverable($project->fresh(), $template->code, true, $manager, 'Sincronizado', 'prueba');
+
+                continue;
+            }
+
             $this->actingAs($manager)
                 ->patch('/proyectos/'.$project->getKey().'/entregables/'.$template->getKey(), [
                     'completed' => '1',
