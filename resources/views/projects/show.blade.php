@@ -189,11 +189,11 @@
                                 @endif
 
                                 @if (\App\Services\PhaseEngineService::isManaged($template))
-                                    @php($managedRoute = $template->code === 'ini-registro-interesados' ? 'projects.stakeholders.index' : 'projects.charter.show')
+                                    @php($managedRoute = str_starts_with($template->code, 'pla-') ? 'projects.plan.show' : ($template->code === 'ini-registro-interesados' ? 'projects.stakeholders.index' : 'projects.charter.show'))
                                     <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-700">
                                         Se actualiza automáticamente.
                                         <a href="{{ route($managedRoute, $project) }}" class="font-semibold text-blue-900 underline underline-offset-2">
-                                            {{ $managedRoute === 'projects.stakeholders.index' ? 'Ir a interesados' : 'Ir al acta de constitución' }}
+                                            {{ match ($managedRoute) { 'projects.plan.show' => 'Ir al plan del proyecto', 'projects.stakeholders.index' => 'Ir a interesados', default => 'Ir al acta de constitución' } }}
                                         </a>
                                     </p>
                                 @elseif ($canManage && $readiness->pendingTransition === null)
@@ -374,6 +374,14 @@
                             @endif
                             @if (isset($snap['artifacts']['stakeholders']) && is_array($snap['artifacts']['stakeholders']))
                                 <p class="text-xs text-slate-800"><span class="font-semibold">Interesados registrados:</span> {{ count($snap['artifacts']['stakeholders']) }}</p>
+                            @endif
+                            @if (! empty($snap['artifacts']['baseline']) && is_array($snap['artifacts']['baseline']))
+                                <p class="text-xs text-slate-800">
+                                    <span class="font-semibold">Líneas base congeladas:</span>
+                                    {{ count($snap['artifacts']['baseline']['scope'] ?? []) }} elementos de alcance ·
+                                    {{ count($snap['artifacts']['baseline']['schedule'] ?? []) }} actividades ·
+                                    costo $ {{ number_format((float) ($snap['artifacts']['baseline']['cost']['total'] ?? 0), 2) }}
+                                </p>
                             @endif
                             @if (! empty($snap['deliverables']) && is_array($snap['deliverables']))
                                 <ul class="list-disc space-y-1 pl-5 text-xs text-slate-800">

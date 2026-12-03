@@ -28,7 +28,7 @@ trait RefreshesMongoDatabase
         }
 
         $database = $connection->getDatabase();
-        foreach (['users', 'password_reset_tokens', 'audit_logs', 'projects', 'phase_deliverable_templates', 'phase_transitions', 'project_charters', 'stakeholders'] as $collection) {
+        foreach (['users', 'password_reset_tokens', 'audit_logs', 'projects', 'phase_deliverable_templates', 'phase_transitions', 'project_charters', 'stakeholders', 'project_plans'] as $collection) {
             $database->selectCollection($collection)->deleteMany([]);
         }
     }

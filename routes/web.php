@@ -13,6 +13,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectPhaseController;
+use App\Http\Controllers\ProjectPlanController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,13 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
         Route::put('/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
         Route::post('/{project}/acta/decision', [ProjectCharterController::class, 'decide'])->name('charter.decide');
+
+        Route::get('/{project}/planificacion', [ProjectPlanController::class, 'show'])->name('plan.show');
+        Route::put('/{project}/planificacion/enfoque', [ProjectPlanController::class, 'approach'])->name('plan.approach');
+        Route::get('/{project}/planificacion/{section}', [ProjectPlanController::class, 'section'])->name('plan.section');
+        Route::post('/{project}/planificacion/{section}', [ProjectPlanController::class, 'store'])->name('plan.item.store');
+        Route::put('/{project}/planificacion/{section}/{item}', [ProjectPlanController::class, 'update'])->name('plan.item.update');
+        Route::delete('/{project}/planificacion/{section}/{item}', [ProjectPlanController::class, 'destroy'])->name('plan.item.destroy');
 
         Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
         Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');

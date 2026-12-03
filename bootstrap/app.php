@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $request->is('admin/auditoria*') => 'audit_log',
                 $request->is('admin/entregables*') => 'deliverable_template',
                 $request->is('cmi*', 'proyectos/*/cmi*') => 'cmi',
+                $request->is('proyectos/*/planificacion*') => 'project_plan',
                 $request->is('proyectos/*/acta*') => 'project_charter',
                 $request->is('proyectos/*/interesados*') => 'stakeholder',
                 $request->is('admin/proyectos*', 'proyectos*') => 'project',

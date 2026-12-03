@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) and human developers continuing specs `004`–`012` in this repository.
 
-## Estado actual del proyecto (specs `001`–`005`)
+## Estado actual del proyecto (specs `001`–`006`)
 
 Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edición, desarrollado bajo **Spec-Driven Development (SDD)** con GitHub Spec Kit (`.specify/memory/constitution.md` v1.0.0) y el roadmap en `plan.md`.
 
@@ -11,6 +11,7 @@ Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edici
 3. **`003-portafolio-fases`** *(implementada)*: gestión completa del portafolio PMO (`/admin/proyectos/*`, filtros combinados en `/proyectos`), catálogo configurable de entregables por fase vinculados a los 8 dominios PMBOK 7 (`/admin/entregables/*`, `PhaseDeliverableTemplateSeeder` con 15 entregables semilla), motor secuencial estricto de las 5 fases (`PhaseEngineService` + `PhaseReadiness`, `PhaseTransition` inmutable al resolverse, instantáneas congeladas en `closed_phase_snapshots`, archivo en solo lectura `archivado` al aprobar `Cierre`) e indicador guiado accesible (`resources/views/projects/partials/phase-stepper.blade.php`).
 4. **`004-fase-inicio`** *(implementada)*: acta de constitución (`project_charters`, `ProjectCharterService`, `/proyectos/{id}/acta`) con estados `borrador`/`lista_para_aprobacion`/`aprobada`, bloqueo optimista por `version` y decisión del sponsor registrada por el Superadmin (copia `preliminary_*` a `projects.planned_*`, incluido el nuevo `planned_end_date`); registro de interesados (`stakeholders`, `StakeholderService`, `/proyectos/{id}/interesados`) con matriz de poder e interés derivada (`StakeholderQuadrant`); los entregables `ini-*` se sincronizan solos (`InitiationDeliverableSync`); `InitiationSnapshot` congela acta e interesados al aprobar el paso a Planificación; migración `000010` recalcula proyectos en Inicio; `InitiationDemoSeeder` solo en local.
 5. **`005-cmi-basico`** *(implementada)*: CMI de proyecto (`/proyectos/{id}/cmi`) y de portafolio (`/cmi`, solo Superadmin) calculados al vuelo por `CmiService` con umbrales en `config/cmi.php` (tiempo en fase, avance de entregables obligatorios, antigüedad de la solicitud de paso); la salud general es el peor indicador (`HealthStatus`). Punto de extensión: la `010` puede añadir indicadores a `CmiService` y exponer los umbrales.
+6. **`006-fase-planificacion`** *(implementada)*: plan del proyecto (`/proyectos/{id}/planificacion`, colección `project_plans`) con enfoque de desarrollo, alcance/EDT, cronograma con Gantt (CSS + tabla accesible), presupuesto, equipo, RACI, riesgos (probabilidad×impacto), comunicaciones y calidad; los 5 entregables `pla-*` son gestionados por `PlanningDeliverableSync` y las líneas base se congelan en `closed_phase_snapshots.planificacion.artifacts` vía `PlanningSnapshot` al aprobar el paso a Ejecución. El plan es de solo lectura fuera de Planificación o con solicitud pendiente.
 
 **Próximas specs:** `006-fase-planificacion` → `006-fase-planificacion` → `007-fase-ejecucion` → `008-seguimiento-control` → `009-fase-cierre` → `010-cmi-completo` → `011-observabilidad` → `012-ux-accesibilidad-entrega` (ver dependencias y prompts en `plan.md`).
 
