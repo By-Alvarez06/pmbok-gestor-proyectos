@@ -33,6 +33,9 @@ final class PhaseEngineService
         'pla-cronograma-presupuesto',
         'pla-raci-riesgos-comunicaciones',
         'pla-criterios-calidad',
+        'eje-seguimiento-tareas',
+        'eje-horas-costos-reales',
+        'eje-incidentes-aceptacion',
     ];
 
     /**
@@ -148,7 +151,7 @@ final class PhaseEngineService
         }
 
         if (self::isManaged($template)) {
-            throw new DomainException('Este entregable se actualiza automáticamente a partir del acta de constitución y del registro de interesados.');
+            throw new DomainException('Este entregable se actualiza automáticamente a partir de los datos reales del proyecto (acta, interesados, plan o ejecución).');
         }
 
         if ($template->phase !== $project->current_phase || ! $template->is_active) {

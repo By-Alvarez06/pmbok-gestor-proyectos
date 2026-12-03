@@ -3,11 +3,11 @@
 Los tests de cada bloque se escriben y se ven fallar antes de su implementación. `[P]` = paralelizable.
 
 ## Fundación
-- [ ] T001 Enums `TaskStatus`, `IncidentPriority`, `IncidentStatus`, `DeliverableAcceptanceStatus`; modelos `ProjectTask`, `WorkEntry`, `Incident`, `ProjectDeliverable` y factories; migración de índices `000013`; registrar las 4 colecciones en `RefreshesMongoDatabase`
-- [ ] T002 [P] Tests de `ProjectPolicy::editExecution` (gerente asignado, otro gerente, Superadmin, fases `Ejecución` y `Seguimiento y control`, resto de fases, archivado)
-- [ ] T003 `ProjectPolicy::editExecution` + rama `project_execution` en `bootstrap/app.php`
-- [ ] T004 [P] Tests de `BaselineService` (con y sin instantánea)
-- [ ] T005 `BaselineService`; añadir los 3 códigos `eje-*` a `MANAGED_TEMPLATE_CODES` y adaptar los tests de la `003`
+- [x] T001 Enums `TaskStatus`, `IncidentPriority`, `IncidentStatus`, `DeliverableAcceptanceStatus`; modelos `ProjectTask`, `WorkEntry`, `Incident`, `ProjectDeliverable` y factories; migración de índices `000013`; registrar las 4 colecciones en `RefreshesMongoDatabase`
+- [x] T002 [P] Tests de `ProjectPolicy::editExecution` (gerente asignado, otro gerente, Superadmin, fases `Ejecución` y `Seguimiento y control`, resto de fases, archivado)
+- [x] T003 `ProjectPolicy::editExecution` + rama `project_execution` en `bootstrap/app.php`
+- [x] T004 [P] Tests de `BaselineService` (con y sin instantánea)
+- [x] T005 `BaselineService`; añadir los 3 códigos `eje-*` a `MANAGED_TEMPLATE_CODES` y adaptar los tests de la `003`
 
 ## US1 – Tareas y Kanban (P1)
 - [ ] T006 [P] Tests unitarios `TaskServiceTest` (crear con vínculo a línea base, mover, hecha ⇒ 100, salir de hecha, borrar con entradas, bloqueos de fase/archivo/solicitud pendiente, auditoría)

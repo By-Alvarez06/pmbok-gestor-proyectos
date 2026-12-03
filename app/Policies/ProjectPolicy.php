@@ -63,6 +63,12 @@ final class ProjectPolicy
             && $project->current_phase === ProjectPhase::Planificacion;
     }
 
+    public function editExecution(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project)
+            && in_array($project->current_phase, [ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl], true);
+    }
+
     public function recordSponsorDecision(User $actor, Project $project): bool
     {
         return $actor->isActive()
