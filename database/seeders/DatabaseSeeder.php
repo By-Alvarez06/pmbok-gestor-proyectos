@@ -21,16 +21,16 @@ class DatabaseSeeder extends Seeder
         $rawPassword = env('SEED_SUPERADMIN_PASSWORD', 'CambioObligatorio2026!');
         $password = is_string($rawPassword) && $rawPassword !== '' ? $rawPassword : 'CambioObligatorio2026!';
 
-        if (User::query()->where('email', $email)->exists()) {
-            return;
+        if (! User::query()->where('email', $email)->exists()) {
+            User::query()->create([
+                'name' => $name,
+                'email' => $email,
+                'password' => $password,
+                'role' => UserRole::Superadmin->value,
+                'is_active' => true,
+            ]);
         }
 
-        User::query()->create([
-            'name' => $name,
-            'email' => $email,
-            'password' => $password,
-            'role' => UserRole::Superadmin->value,
-            'is_active' => true,
-        ]);
+        $this->call(PhaseDeliverableTemplateSeeder::class);
     }
 }

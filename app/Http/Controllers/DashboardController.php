@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\PhaseTransitionStatus;
+use App\Models\PhaseTransition;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,8 +20,15 @@ final class DashboardController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        $pendingTransitionsCount = $user->isSuperadmin()
+            ? PhaseTransition::query()
+                ->where('status', PhaseTransitionStatus::Pendiente->value)
+                ->count()
+            : 0;
+
         return view('dashboard', [
             'user' => $user,
+            'pendingTransitionsCount' => $pendingTransitionsCount,
         ]);
     }
 }

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\ProjectPhase;
 use App\Models\Project;
 use App\Models\User;
 
 /**
- * Políticas de aislamiento estricto por proyecto asignado (solo lectura para Superadmin).
+ * Políticas de aislamiento por proyecto, gestión del portafolio PMO y gobierno de fases.
  */
 final class ProjectPolicy
 {
@@ -35,10 +36,33 @@ final class ProjectPolicy
         return (string) $project->manager_id === (string) $actor->getKey();
     }
 
+    public function update(User $actor, Project $project): bool
+    {
+        return $actor->isActive()
+            && $actor->isSuperadmin()
+            && $project->isActive();
+    }
+
     public function manage(User $actor, Project $project): bool
     {
         return $actor->isActive()
             && $actor->isAdministrador()
+            && $project->isActive()
             && (string) $project->manager_id === (string) $actor->getKey();
+    }
+
+    public function reviewPhaseTransition(User $actor, Project $project): bool
+    {
+        return $actor->isActive()
+            && $actor->isSuperadmin()
+            && $project->isActive();
+    }
+
+    public function rollbackPhase(User $actor, Project $project): bool
+    {
+        return $actor->isActive()
+            && $actor->isSuperadmin()
+            && $project->isActive()
+            && $project->current_phase !== ProjectPhase::Inicio;
     }
 }

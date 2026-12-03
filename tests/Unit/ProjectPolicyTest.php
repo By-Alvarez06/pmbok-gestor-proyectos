@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\ProjectPhase;
 use App\Models\Project;
 use App\Models\User;
 use App\Policies\ProjectPolicy;
@@ -49,4 +50,35 @@ it('deniega cualquier acceso a usuarios desactivados', function (): void {
     expect($policy->viewAny($inactiveManager))->toBeFalse()
         ->and($policy->view($inactiveManager, $project))->toBeFalse()
         ->and($policy->manage($inactiveManager, $project))->toBeFalse();
+});
+
+it('autoriza update, reviewPhaseTransition y rollbackPhase solo al Superadmin en proyectos activos y bloquea proyectos archivados', function (): void {
+    $policy = new ProjectPolicy;
+
+    $superadmin = User::factory()->superadmin()->create();
+    $manager = User::factory()->administrador()->create();
+
+    $activeInicio = Project::factory()->inPhase(ProjectPhase::Inicio)->create([
+        'manager_id' => (string) $manager->getKey(),
+    ]);
+    $activePlanificacion = Project::factory()->inPhase(ProjectPhase::Planificacion)->create([
+        'manager_id' => (string) $manager->getKey(),
+    ]);
+    $archived = Project::factory()->archived()->create([
+        'manager_id' => (string) $manager->getKey(),
+    ]);
+
+    expect($policy->update($superadmin, $activeInicio))->toBeTrue()
+        ->and($policy->update($manager, $activeInicio))->toBeFalse()
+        ->and($policy->reviewPhaseTransition($superadmin, $activeInicio))->toBeTrue()
+        ->and($policy->reviewPhaseTransition($manager, $activeInicio))->toBeFalse()
+        ->and($policy->rollbackPhase($superadmin, $activeInicio))->toBeFalse()
+        ->and($policy->rollbackPhase($superadmin, $activePlanificacion))->toBeTrue()
+        ->and($policy->rollbackPhase($manager, $activePlanificacion))->toBeFalse()
+        ->and($policy->view($superadmin, $archived))->toBeTrue()
+        ->and($policy->view($manager, $archived))->toBeTrue()
+        ->and($policy->update($superadmin, $archived))->toBeFalse()
+        ->and($policy->manage($manager, $archived))->toBeFalse()
+        ->and($policy->reviewPhaseTransition($superadmin, $archived))->toBeFalse()
+        ->and($policy->rollbackPhase($superadmin, $archived))->toBeFalse();
 });
