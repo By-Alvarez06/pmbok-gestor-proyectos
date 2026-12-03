@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\PhaseSnapshotContributor;
 use App\Enums\PhaseTransitionStatus;
 use App\Enums\PhaseTransitionType;
 use App\Enums\ProjectPhase;
@@ -22,9 +23,25 @@ use DomainException;
  */
 final class PhaseEngineService
 {
+    /** Entregables cuyo estado calcula el sistema a partir de artefactos reales (spec 004). */
+    public const array MANAGED_TEMPLATE_CODES = [
+        'ini-acta-constitucion',
+        'ini-registro-interesados',
+        'ini-aprobacion-sponsor',
+    ];
+
+    /**
+     * @param  iterable<PhaseSnapshotContributor>  $snapshotContributors
+     */
     public function __construct(
         private readonly AuditService $auditService,
+        private readonly iterable $snapshotContributors = [],
     ) {}
+
+    public static function isManaged(PhaseDeliverableTemplate $template): bool
+    {
+        return in_array($template->code, self::MANAGED_TEMPLATE_CODES, true);
+    }
 
     public function evaluate(Project $project): PhaseReadiness
     {
@@ -125,6 +142,10 @@ final class PhaseEngineService
             throw new DomainException('El proyecto está archivado en modo de solo lectura.');
         }
 
+        if (self::isManaged($template)) {
+            throw new DomainException('Este entregable se actualiza automáticamente a partir del acta de constitución y del registro de interesados.');
+        }
+
         if ($template->phase !== $project->current_phase || ! $template->is_active) {
             throw new DomainException('Solo puedes actualizar entregables activos de la fase actual.');
         }
@@ -134,27 +155,10 @@ final class PhaseEngineService
         }
 
         $templateId = (string) $template->getKey();
-        $states = $project->deliverableStates();
-        $previous = is_array($states[$templateId] ?? null) ? $states[$templateId] : ['completed' => false, 'evidence_note' => null];
+        $previous = $this->deliverableState($project, $templateId);
         $cleanNote = $evidenceNote !== null && trim($evidenceNote) !== '' ? trim($evidenceNote) : null;
 
-        $states[$templateId] = $completed
-            ? [
-                'completed' => true,
-                'evidence_note' => $cleanNote,
-                'completed_at' => CarbonImmutable::now('UTC')->toIso8601String(),
-                'completed_by' => (string) $actor->getKey(),
-                'completed_by_name' => $actor->name,
-            ]
-            : [
-                'completed' => false,
-                'evidence_note' => $cleanNote,
-                'completed_at' => null,
-                'completed_by' => null,
-                'completed_by_name' => null,
-            ];
-
-        $project->update(['deliverable_states' => $states]);
+        $this->writeDeliverableState($project, $templateId, $completed, $cleanNote, $actor);
 
         $this->auditService->record(
             actor: $actor,
@@ -177,6 +181,64 @@ final class PhaseEngineService
         );
 
         return $project;
+    }
+
+    /**
+     * Sincroniza un entregable gestionado por el sistema. Devuelve true si su estado cambió.
+     */
+    public function syncManagedDeliverable(
+        Project $project,
+        string $templateCode,
+        bool $completed,
+        ?User $actor,
+        string $evidenceNote,
+        string $source,
+        ?string $ipAddress = null,
+    ): bool {
+        if (! in_array($templateCode, self::MANAGED_TEMPLATE_CODES, true)) {
+            throw new DomainException('El entregable indicado no está gestionado por el sistema.');
+        }
+
+        $template = PhaseDeliverableTemplate::query()->where('code', $templateCode)->first();
+
+        if (
+            ! $template instanceof PhaseDeliverableTemplate
+            || ! $template->is_active
+            || $template->phase !== $project->current_phase
+            || $project->isArchived()
+        ) {
+            return false;
+        }
+
+        $templateId = (string) $template->getKey();
+        $previous = $this->deliverableState($project, $templateId);
+
+        if ((bool) ($previous['completed'] ?? false) === $completed && array_key_exists('managed', $previous)) {
+            return false;
+        }
+
+        $this->writeDeliverableState($project, $templateId, $completed, $evidenceNote, $actor, managed: true);
+
+        $this->auditService->record(
+            actor: $actor,
+            action: 'project.deliverable_synced',
+            entityType: 'project',
+            entityId: (string) $project->getKey(),
+            oldValues: [
+                'template_id' => $templateId,
+                'completed' => (bool) ($previous['completed'] ?? false),
+            ],
+            newValues: [
+                'template_id' => $templateId,
+                'deliverable_name' => $template->name,
+                'phase' => $project->current_phase->value,
+                'completed' => $completed,
+                'source' => $source,
+            ],
+            ipAddress: $ipAddress,
+        );
+
+        return true;
     }
 
     public function requestTransition(
@@ -289,6 +351,11 @@ final class PhaseEngineService
                 $readiness->deliverables,
             ),
         ];
+
+        $artifacts = $this->collectArtifacts($project, $transition->from_phase);
+        if ($artifacts !== []) {
+            $snapshots[$transition->from_phase->value]['artifacts'] = $artifacts;
+        }
 
         $previousPhase = $project->current_phase->value;
         $previousStatus = $project->status->value;
@@ -434,7 +501,55 @@ final class PhaseEngineService
         return $transition;
     }
 
-    private function hasPendingTransition(Project $project): bool
+    /**
+     * @return array<string, mixed>
+     */
+    private function collectArtifacts(Project $project, ProjectPhase $phase): array
+    {
+        $artifacts = [];
+
+        foreach ($this->snapshotContributors as $contributor) {
+            if ($contributor->phase() === $phase) {
+                $artifacts = [...$artifacts, ...$contributor->snapshot($project)];
+            }
+        }
+
+        return $artifacts;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function deliverableState(Project $project, string $templateId): array
+    {
+        $states = $project->deliverableStates();
+
+        return is_array($states[$templateId] ?? null) ? $states[$templateId] : ['completed' => false, 'evidence_note' => null];
+    }
+
+    private function writeDeliverableState(
+        Project $project,
+        string $templateId,
+        bool $completed,
+        ?string $evidenceNote,
+        ?User $actor,
+        bool $managed = false,
+    ): void {
+        $states = $project->deliverableStates();
+
+        $states[$templateId] = [
+            'completed' => $completed,
+            'evidence_note' => $evidenceNote,
+            'completed_at' => $completed ? CarbonImmutable::now('UTC')->toIso8601String() : null,
+            'completed_by' => $completed && $actor !== null ? (string) $actor->getKey() : null,
+            'completed_by_name' => $completed ? ($actor !== null ? $actor->name : 'Sistema') : null,
+            ...($managed ? ['managed' => true] : []),
+        ];
+
+        $project->update(['deliverable_states' => $states]);
+    }
+
+    public function hasPendingTransition(Project $project): bool
     {
         return PhaseTransition::query()
             ->where('project_id', (string) $project->getKey())

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Contracts\PhaseSnapshotContributor;
 use App\Enums\PhaseTransitionStatus;
 use App\Enums\PhaseTransitionType;
 use App\Enums\ProjectPhase;
@@ -44,10 +45,7 @@ it('evalúa entregables obligatorios, bloquea solicitud con pendientes y avanza 
         ->where('is_active', true)
         ->get();
 
-    foreach ($inicioTemplates as $template) {
-        $engine->toggleDeliverable($manager, $project, $template, true, 'Documento cargado v1');
-        $project->refresh();
-    }
+    completeCurrentPhaseDeliverables($engine, $manager, $project, 'Documento cargado v1');
 
     $ready = $engine->evaluate($project);
     expect($ready->requiredCompleted)->toBe(3)
@@ -62,7 +60,12 @@ it('evalúa entregables obligatorios, bloquea solicitud con pendientes y avanza 
         ->and($transition->transition_type)->toBe(PhaseTransitionType::Avance);
 
     // Bloquea editar entregables o enviar solicitud duplicada mientras está pendiente
-    expect(static fn (): Project => $engine->toggleDeliverable($manager, $project, $inicioTemplates->first(), false))
+    $manualInicio = PhaseDeliverableTemplate::factory()->create([
+        'code' => 'ini-manual-opcional',
+        'phase' => ProjectPhase::Inicio->value,
+        'is_required' => false,
+    ]);
+    expect(static fn (): Project => $engine->toggleDeliverable($manager, $project, $manualInicio, true))
         ->toThrow(DomainException::class)
         ->and(static fn (): PhaseTransition => $engine->requestTransition($manager, $project, 'Solicitud duplicada'))
         ->toThrow(DomainException::class);
@@ -102,7 +105,7 @@ it('evalúa entregables obligatorios, bloquea solicitud con pendientes y avanza 
 
     $planReadiness = $engine->evaluate($project);
     expect($planReadiness->phasesSummary[0]['state'])->toBe('completed')
-        ->and($planReadiness->phasesSummary[0]['snapshot']['deliverables'])->toHaveCount(3)
+        ->and($planReadiness->phasesSummary[0]['snapshot']['deliverables'])->toHaveCount(4) // 3 semilla + el opcional manual creado arriba
         ->and($planReadiness->requiredTotal)->toBe(5) // 4 obligatorios semilla + 1 nuevo en Planificación (el opcional no bloquea)
         ->and($newInicio->code)->toBe('ini-nuevo-requisito')
         ->and($newPlan->code)->toBe('pla-nuevo-requisito');
@@ -121,10 +124,7 @@ it('permite retroceso excepcional desde fase posterior a Inicio, bloquea desde I
         ->toThrow(DomainException::class);
 
     // Avanza hasta Planificación
-    foreach (PhaseDeliverableTemplate::query()->where('phase', ProjectPhase::Inicio->value)->get() as $template) {
-        $engine->toggleDeliverable($manager, $project, $template, true);
-        $project->refresh();
-    }
+    completeCurrentPhaseDeliverables($engine, $manager, $project);
     $req1 = $engine->requestTransition($manager, $project, 'Listo Inicio');
     $engine->approveTransition($superadmin, $req1, 'Aprobado');
     $project->refresh();
@@ -139,16 +139,7 @@ it('permite retroceso excepcional desde fase posterior a Inicio, bloquea desde I
 
     // Recorre las fases hasta Cierre y aprueba cierre final
     foreach ([ProjectPhase::Inicio, ProjectPhase::Planificacion, ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl, ProjectPhase::Cierre] as $phase) {
-        $templates = PhaseDeliverableTemplate::query()
-            ->where('phase', $phase->value)
-            ->where('is_active', true)
-            ->where('is_required', true)
-            ->get();
-
-        foreach ($templates as $template) {
-            $engine->toggleDeliverable($manager, $project, $template, true, 'Completado');
-            $project->refresh();
-        }
+        completeCurrentPhaseDeliverables($engine, $manager, $project, 'Completado');
 
         $req = $engine->requestTransition($manager, $project, 'Solicitud de paso desde '.$phase->label());
         $engine->approveTransition($superadmin, $req, 'Aprobación de '.$phase->label());
@@ -163,4 +154,83 @@ it('permite retroceso excepcional desde fase posterior a Inicio, bloquea desde I
     expect(static fn (): Project => $engine->toggleDeliverable($manager, $project, $anyTemplate, false))
         ->toThrow(DomainException::class)
         ->and(AuditLog::query()->where('action', 'phase_transition.rolled_back')->exists())->toBeTrue();
+});
+
+it('sincroniza entregables gestionados, omite plantillas inactivas o de otra fase y audita solo los cambios', function (): void {
+    (new PhaseDeliverableTemplateSeeder)->run();
+
+    $manager = User::factory()->administrador()->create();
+    $project = Project::factory()->create(['manager_id' => (string) $manager->getKey()]);
+    $engine = new PhaseEngineService(new AuditService);
+    $charterTemplate = PhaseDeliverableTemplate::query()->where('code', 'ini-acta-constitucion')->firstOrFail();
+
+    expect($engine->syncManagedDeliverable($project, 'ini-acta-constitucion', true, $manager, 'Acta lista', 'prueba'))->toBeTrue();
+    $project->refresh();
+    $state = $project->deliverableStates()[(string) $charterTemplate->getKey()];
+    expect($state['completed'])->toBeTrue()
+        ->and($state['managed'])->toBeTrue()
+        ->and($state['evidence_note'])->toBe('Acta lista');
+
+    // Sin cambios: no escribe ni audita de nuevo
+    expect($engine->syncManagedDeliverable($project, 'ini-acta-constitucion', true, $manager, 'Acta lista', 'prueba'))->toBeFalse()
+        ->and(AuditLog::query()->where('action', 'project.deliverable_synced')->count())->toBe(1);
+
+    // Desmarcar sin actor deja constancia del sistema
+    expect($engine->syncManagedDeliverable($project, 'ini-acta-constitucion', false, null, 'Acta incompleta', 'prueba'))->toBeTrue();
+    $project->refresh();
+    expect($project->deliverableStates()[(string) $charterTemplate->getKey()]['completed'])->toBeFalse();
+
+    // Plantilla inactiva o proyecto en otra fase: se omite
+    PhaseDeliverableTemplate::query()->where('code', 'ini-registro-interesados')->update(['is_active' => false]);
+    $planning = Project::factory()->inPhase(ProjectPhase::Planificacion)->create(['manager_id' => (string) $manager->getKey()]);
+    expect($engine->syncManagedDeliverable($project, 'ini-registro-interesados', true, $manager, 'X', 'prueba'))->toBeFalse()
+        ->and($engine->syncManagedDeliverable($planning, 'ini-acta-constitucion', true, $manager, 'X', 'prueba'))->toBeFalse()
+        ->and(static fn (): bool => $engine->syncManagedDeliverable($project, 'pla-enfoque-desarrollo', true, $manager, 'X', 'prueba'))
+        ->toThrow(DomainException::class);
+});
+
+it('rechaza el marcado manual de entregables gestionados por el sistema', function (): void {
+    (new PhaseDeliverableTemplateSeeder)->run();
+
+    $manager = User::factory()->administrador()->create();
+    $project = Project::factory()->create(['manager_id' => (string) $manager->getKey()]);
+    $engine = new PhaseEngineService(new AuditService);
+
+    foreach (PhaseEngineService::MANAGED_TEMPLATE_CODES as $code) {
+        $template = PhaseDeliverableTemplate::query()->where('code', $code)->firstOrFail();
+        expect(static fn (): Project => $engine->toggleDeliverable($manager, $project, $template, true))
+            ->toThrow(DomainException::class, 'se actualiza automáticamente');
+    }
+});
+
+it('guarda los artefactos de los contribuyentes de la fase cerrada en su instantánea', function (): void {
+    (new PhaseDeliverableTemplateSeeder)->run();
+
+    $superadmin = User::factory()->superadmin()->create();
+    $manager = User::factory()->administrador()->create();
+    $project = Project::factory()->create(['manager_id' => (string) $manager->getKey()]);
+
+    $contributor = new class implements PhaseSnapshotContributor
+    {
+        public function phase(): ProjectPhase
+        {
+            return ProjectPhase::Inicio;
+        }
+
+        public function snapshot(Project $project): array
+        {
+            return ['charter' => ['objective' => 'Objetivo congelado']];
+        }
+    };
+
+    $engine = new PhaseEngineService(new AuditService, [$contributor]);
+    completeCurrentPhaseDeliverables($engine, $manager, $project);
+
+    expect($engine->hasPendingTransition($project))->toBeFalse();
+    $request = $engine->requestTransition($manager, $project, 'Inicio completo');
+    expect($engine->hasPendingTransition($project))->toBeTrue();
+    $engine->approveTransition($superadmin, $request, 'Aprobado');
+
+    $project->refresh();
+    expect($project->closedPhaseSnapshots()['inicio']['artifacts']['charter']['objective'])->toBe('Objetivo congelado');
 });

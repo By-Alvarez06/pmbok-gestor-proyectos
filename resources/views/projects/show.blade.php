@@ -54,10 +54,12 @@
             </div>
         @endif
 
+        @include('projects.partials.initiation-nav', ['project' => $project])
+
         @include('projects.partials.phase-stepper', ['project' => $project, 'readiness' => $readiness])
 
         <section aria-label="Información del proyecto" class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <dl class="grid gap-4 sm:grid-cols-4 text-sm">
+            <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-sm">
                 <div>
                     <dt class="font-semibold text-slate-700">Gerente asignado</dt>
                     <dd class="mt-1 text-slate-950">{{ $project->manager->name ?? 'Sin asignar' }}</dd>
@@ -70,6 +72,12 @@
                     <dt class="font-semibold text-slate-700">Inicio preliminar</dt>
                     <dd class="mt-1 text-slate-950">{{ $project->planned_start_date?->format('Y-m-d') ?? 'No definida' }}</dd>
                 </div>
+                @if ($project->planned_end_date)
+                    <div>
+                        <dt class="font-semibold text-slate-700">Fin planificado</dt>
+                        <dd class="mt-1 text-slate-950">{{ $project->planned_end_date->format('Y-m-d') }}</dd>
+                    </div>
+                @endif
                 <div>
                     <dt class="font-semibold text-slate-700">Presupuesto preliminar</dt>
                     <dd class="mt-1 text-slate-950">
@@ -180,7 +188,15 @@
                                     </p>
                                 @endif
 
-                                @if ($canManage && $readiness->pendingTransition === null)
+                                @if (\App\Services\PhaseEngineService::isManaged($template))
+                                    @php($managedRoute = $template->code === 'ini-registro-interesados' ? 'projects.stakeholders.index' : 'projects.charter.show')
+                                    <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-700">
+                                        Se actualiza automáticamente.
+                                        <a href="{{ route($managedRoute, $project) }}" class="font-semibold text-blue-900 underline underline-offset-2">
+                                            {{ $managedRoute === 'projects.stakeholders.index' ? 'Ir a interesados' : 'Ir al acta de constitución' }}
+                                        </a>
+                                    </p>
+                                @elseif ($canManage && $readiness->pendingTransition === null)
                                     <form method="POST" action="{{ route('projects.deliverables.toggle', [$project, $template]) }}" class="mt-3 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
                                         @csrf
                                         @method('PATCH')
@@ -348,6 +364,16 @@
                             </p>
                             @if (! empty($snap['comment']))
                                 <p class="text-slate-800">{{ $snap['comment'] }}</p>
+                            @endif
+                            @if (! empty($snap['artifacts']['charter']) && is_array($snap['artifacts']['charter']))
+                                <p class="text-xs text-slate-800">
+                                    <span class="font-semibold">Acta:</span>
+                                    {{ \App\Enums\CharterStatus::tryFrom((string) ($snap['artifacts']['charter']['status'] ?? ''))?->label() ?? '—' }}
+                                    (versión {{ $snap['artifacts']['charter']['version'] ?? '—' }}) · Sponsor: {{ $snap['artifacts']['charter']['sponsor_name'] ?? '—' }}
+                                </p>
+                            @endif
+                            @if (isset($snap['artifacts']['stakeholders']) && is_array($snap['artifacts']['stakeholders']))
+                                <p class="text-xs text-slate-800"><span class="font-semibold">Interesados registrados:</span> {{ count($snap['artifacts']['stakeholders']) }}</p>
                             @endif
                             @if (! empty($snap['deliverables']) && is_array($snap['deliverables']))
                                 <ul class="list-disc space-y-1 pl-5 text-xs text-slate-800">

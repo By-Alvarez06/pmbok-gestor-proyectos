@@ -82,3 +82,37 @@ it('autoriza update, reviewPhaseTransition y rollbackPhase solo al Superadmin en
         ->and($policy->reviewPhaseTransition($superadmin, $archived))->toBeFalse()
         ->and($policy->rollbackPhase($superadmin, $archived))->toBeFalse();
 });
+
+it('permite editar el acta solo al gerente asignado de un proyecto activo en Inicio', function (): void {
+    $policy = new ProjectPolicy;
+
+    $superadmin = User::factory()->superadmin()->create();
+    $manager = User::factory()->administrador()->create();
+    $otherManager = User::factory()->administrador()->create();
+    $inicio = Project::factory()->create(['manager_id' => (string) $manager->getKey()]);
+    $planning = Project::factory()->inPhase(ProjectPhase::Planificacion)->create(['manager_id' => (string) $manager->getKey()]);
+    $archived = Project::factory()->archived()->create(['manager_id' => (string) $manager->getKey()]);
+
+    expect($policy->editCharter($manager, $inicio))->toBeTrue()
+        ->and($policy->editCharter($manager, $planning))->toBeFalse()
+        ->and($policy->editCharter($manager, $archived))->toBeFalse()
+        ->and($policy->editCharter($otherManager, $inicio))->toBeFalse()
+        ->and($policy->editCharter($superadmin, $inicio))->toBeFalse();
+});
+
+it('permite registrar la decisión del sponsor solo al Superadmin activo sobre proyectos activos en Inicio', function (): void {
+    $policy = new ProjectPolicy;
+
+    $superadmin = User::factory()->superadmin()->create();
+    $inactiveSuperadmin = User::factory()->superadmin()->inactive()->create();
+    $manager = User::factory()->administrador()->create();
+    $inicio = Project::factory()->create(['manager_id' => (string) $manager->getKey()]);
+    $planning = Project::factory()->inPhase(ProjectPhase::Planificacion)->create(['manager_id' => (string) $manager->getKey()]);
+    $archived = Project::factory()->archived()->create(['manager_id' => (string) $manager->getKey()]);
+
+    expect($policy->recordSponsorDecision($superadmin, $inicio))->toBeTrue()
+        ->and($policy->recordSponsorDecision($inactiveSuperadmin, $inicio))->toBeFalse()
+        ->and($policy->recordSponsorDecision($manager, $inicio))->toBeFalse()
+        ->and($policy->recordSponsorDecision($superadmin, $planning))->toBeFalse()
+        ->and($policy->recordSponsorDecision($superadmin, $archived))->toBeFalse();
+});

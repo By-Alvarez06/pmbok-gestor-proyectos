@@ -10,7 +10,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
+use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectPhaseController;
+use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +46,17 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/', [ProjectAccessController::class, 'index'])->name('index');
         Route::get('/{project}', [ProjectAccessController::class, 'show'])->name('show');
         Route::put('/{project}', [ProjectAccessController::class, 'update'])->name('update');
+
+        Route::get('/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
+        Route::put('/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
+        Route::post('/{project}/acta/decision', [ProjectCharterController::class, 'decide'])->name('charter.decide');
+
+        Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
+        Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');
+        Route::post('/{project}/interesados', [StakeholderController::class, 'store'])->name('stakeholders.store');
+        Route::get('/{project}/interesados/{stakeholder}/editar', [StakeholderController::class, 'edit'])->name('stakeholders.edit');
+        Route::put('/{project}/interesados/{stakeholder}', [StakeholderController::class, 'update'])->name('stakeholders.update');
+        Route::delete('/{project}/interesados/{stakeholder}', [StakeholderController::class, 'destroy'])->name('stakeholders.destroy');
 
         Route::patch('/{project}/entregables/{template}', [ProjectPhaseController::class, 'toggleDeliverable'])
             ->name('deliverables.toggle');

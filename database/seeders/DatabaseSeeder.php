@@ -32,5 +32,9 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(PhaseDeliverableTemplateSeeder::class);
+
+        if (app()->environment('local')) {
+            $this->call(InitiationDemoSeeder::class);
+        }
     }
 }
