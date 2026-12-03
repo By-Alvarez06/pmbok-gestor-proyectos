@@ -60,3 +60,14 @@ it('no modifica el proyecto al leer la línea base', function (): void {
 
     expect($project->refresh()->closedPhaseSnapshots())->toEqual($before);
 });
+
+it('lee el equipo congelado en la instantánea de Planificación', function (): void {
+    $service = new BaselineService;
+    $snapshots = frozenBaseline();
+    $snapshots['planificacion']['artifacts']['plan'] = ['team' => [['id' => 'tm1', 'name' => 'Ana Ruiz', 'role' => 'Desarrolladora']]];
+    $project = Project::factory()->create(['closed_phase_snapshots' => $snapshots]);
+
+    expect($service->team($project))->toHaveCount(1)
+        ->and($service->team($project)[0]['name'])->toBe('Ana Ruiz')
+        ->and($service->team(Project::factory()->create()))->toBe([]);
+});

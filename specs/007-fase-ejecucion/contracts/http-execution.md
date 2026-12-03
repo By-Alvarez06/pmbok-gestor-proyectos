@@ -29,4 +29,4 @@ Todas las rutas están bajo `auth` + `active.user`, prefijo `/proyectos/{project
 - `{task}`, `{entry}`, `{incident}`, `{deliverable}` se resuelven con `where('project_id', $project)`; si no pertenecen, `404`.
 - Errores en línea por campo, con `aria-describedby`; un único `<h1 id="contenido-principal" tabindex="-1">`.
 - Borrados con `<dialog>` nativo (Cancelar con `autofocus`).
-- Solicitud de paso pendiente, proyecto archivado o fase no habilitada: `403`.
+- Proyecto archivado o fase no habilitada: `403` (política `editExecution`). Solicitud de paso pendiente: se rechaza con un mensaje de error (clave `execution`) y la pantalla se muestra en solo lectura, igual que en la `006`.

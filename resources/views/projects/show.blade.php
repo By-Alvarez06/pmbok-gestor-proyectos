@@ -189,11 +189,11 @@
                                 @endif
 
                                 @if (\App\Services\PhaseEngineService::isManaged($template))
-                                    @php($managedRoute = str_starts_with($template->code, 'pla-') ? 'projects.plan.show' : ($template->code === 'ini-registro-interesados' ? 'projects.stakeholders.index' : 'projects.charter.show'))
+                                    @php($managedRoute = match (true) { str_starts_with($template->code, 'pla-') => 'projects.plan.show', str_starts_with($template->code, 'eje-') => 'projects.execution.show', $template->code === 'ini-registro-interesados' => 'projects.stakeholders.index', default => 'projects.charter.show' })
                                     <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-700">
                                         Se actualiza automáticamente.
                                         <a href="{{ route($managedRoute, $project) }}" class="font-semibold text-blue-900 underline underline-offset-2">
-                                            {{ match ($managedRoute) { 'projects.plan.show' => 'Ir al plan del proyecto', 'projects.stakeholders.index' => 'Ir a interesados', default => 'Ir al acta de constitución' } }}
+                                            {{ match ($managedRoute) { 'projects.plan.show' => 'Ir al plan del proyecto', 'projects.execution.show' => 'Ir a la ejecución', 'projects.stakeholders.index' => 'Ir a interesados', default => 'Ir al acta de constitución' } }}
                                         </a>
                                     </p>
                                 @elseif ($canManage && $readiness->pendingTransition === null)

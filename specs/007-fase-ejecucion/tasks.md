@@ -10,10 +10,10 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T005 `BaselineService`; añadir los 3 códigos `eje-*` a `MANAGED_TEMPLATE_CODES` y adaptar los tests de la `003`
 
 ## US1 – Tareas y Kanban (P1)
-- [ ] T006 [P] Tests unitarios `TaskServiceTest` (crear con vínculo a línea base, mover, hecha ⇒ 100, salir de hecha, borrar con entradas, bloqueos de fase/archivo/solicitud pendiente, auditoría)
-- [ ] T007 `TaskService` y `ExecutionDeliverableSync` (`eje-seguimiento-tareas`)
-- [ ] T008 [P] Tests de integración `ProjectExecutionTest` (tablero, `403` de otro gerente, mover con teclado/botones)
-- [ ] T009 Requests, `ProjectExecutionController`, `ProjectTaskController`, rutas y vistas `execution/show` + parcial `kanban`
+- [x] T006 [P] Tests unitarios `TaskServiceTest` (crear con vínculo a línea base, mover, hecha ⇒ 100, salir de hecha, borrar con entradas, bloqueos de fase/archivo/solicitud pendiente, auditoría)
+- [x] T007 `TaskService` y `ExecutionDeliverableSync` (`eje-seguimiento-tareas`)
+- [x] T008 [P] Tests de integración `ProjectExecutionTest` (tablero, `403` de otro gerente, mover con teclado/botones)
+- [x] T009 Requests, `ProjectExecutionController`, `ProjectTaskController`, rutas y vistas `execution/show` + parcial `kanban`
 
 ## US2 – Horas y costos reales (P1)
 - [ ] T010 [P] Tests `WorkEntryServiceTest` y `ExecutionMetricsServiceTest` con los casos numéricos del contrato (62,5 % y 350,50)

@@ -12,8 +12,10 @@ use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
+use App\Http\Controllers\ProjectExecutionController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectPlanController;
+use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +64,12 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::post('/{project}/planificacion/{section}', [ProjectPlanController::class, 'store'])->name('plan.item.store');
         Route::put('/{project}/planificacion/{section}/{item}', [ProjectPlanController::class, 'update'])->name('plan.item.update');
         Route::delete('/{project}/planificacion/{section}/{item}', [ProjectPlanController::class, 'destroy'])->name('plan.item.destroy');
+
+        Route::get('/{project}/ejecucion', [ProjectExecutionController::class, 'show'])->name('execution.show');
+        Route::post('/{project}/ejecucion/tareas', [ProjectTaskController::class, 'store'])->name('execution.tasks.store');
+        Route::put('/{project}/ejecucion/tareas/{task}', [ProjectTaskController::class, 'update'])->name('execution.tasks.update');
+        Route::patch('/{project}/ejecucion/tareas/{task}/estado', [ProjectTaskController::class, 'move'])->name('execution.tasks.move');
+        Route::delete('/{project}/ejecucion/tareas/{task}', [ProjectTaskController::class, 'destroy'])->name('execution.tasks.destroy');
 
         Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
         Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');

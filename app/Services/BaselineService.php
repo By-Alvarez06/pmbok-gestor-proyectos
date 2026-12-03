@@ -40,6 +40,20 @@ final class BaselineService
         return $this->list($project, 'schedule');
     }
 
+    /**
+     * Equipo congelado junto con el resto del plan al aprobarse la Planificación.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function team(Project $project): array
+    {
+        $snapshot = $project->closedPhaseSnapshots()['planificacion'] ?? null;
+        $plan = is_array($snapshot) && is_array($snapshot['artifacts']['plan'] ?? null) ? $snapshot['artifacts']['plan'] : [];
+        $team = $plan['team'] ?? [];
+
+        return is_array($team) ? array_values(array_filter($team, 'is_array')) : [];
+    }
+
     public function costTotal(Project $project): float
     {
         $cost = $this->current($project)['cost'] ?? null;
