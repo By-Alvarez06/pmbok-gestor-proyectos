@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
+use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,9 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/', [ProjectAccessController::class, 'index'])->name('index');
         Route::get('/{project}', [ProjectAccessController::class, 'show'])->name('show');
         Route::put('/{project}', [ProjectAccessController::class, 'update'])->name('update');
+
+        Route::get('/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
+        Route::put('/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
 
         Route::patch('/{project}/entregables/{template}', [ProjectPhaseController::class, 'toggleDeliverable'])
             ->name('deliverables.toggle');

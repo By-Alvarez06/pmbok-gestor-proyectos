@@ -54,6 +54,8 @@
             </div>
         @endif
 
+        @include('projects.partials.initiation-nav', ['project' => $project])
+
         @include('projects.partials.phase-stepper', ['project' => $project, 'readiness' => $readiness])
 
         <section aria-label="Información del proyecto" class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
