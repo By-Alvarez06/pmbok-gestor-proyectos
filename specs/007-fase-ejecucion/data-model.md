@@ -14,6 +14,7 @@ Todas las colecciones usan `project_id` (string, `projects._id`) y las listas em
 | `assignee_name` | string | Copia del nombre al guardar |
 | `status` | string | `TaskStatus`: `por_hacer`, `en_curso`, `bloqueada`, `hecha` |
 | `progress` | int | 0–100; `hecha` ⇒ 100 |
+| `progress_history` | list | `{date, progress}`: una entrada por día con el último avance; permite calcular el avance a una fecha de corte |
 | `start_date`, `end_date` | string `Y-m-d` | `end ≥ start` |
 | `created_by`, `updated_by` | string | `users._id` |
 

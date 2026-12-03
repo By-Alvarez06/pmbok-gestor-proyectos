@@ -16,9 +16,9 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T009 Requests, `ProjectExecutionController`, `ProjectTaskController`, rutas y vistas `execution/show` + parcial `kanban`
 
 ## US2 – Horas y costos reales (P1)
-- [ ] T010 [P] Tests `WorkEntryServiceTest` y `ExecutionMetricsServiceTest` con los casos numéricos del contrato (62,5 % y 350,50)
-- [ ] T011 `WorkEntryService`, `ExecutionMetricsService` y sincronización de `eje-horas-costos-reales`
-- [ ] T012 `WorkEntryRequest`, `WorkEntryController`, vista `execution/entries`
+- [x] T010 [P] Tests `WorkEntryServiceTest` y `ExecutionMetricsServiceTest` con los casos numéricos del contrato (62,5 % y 350,50)
+- [x] T011 `WorkEntryService`, `ExecutionMetricsService` y sincronización de `eje-horas-costos-reales`
+- [x] T012 `WorkEntryRequest`, `WorkEntryController`, vista `execution/entries`
 
 ## US4 – Presentación y aceptación (P1)
 - [ ] T013 [P] Tests `DeliverableAcceptanceServiceTest` (materialización idempotente, presentar, aceptar, rechazar con motivo, reabrir, sin línea base)

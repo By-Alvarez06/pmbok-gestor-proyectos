@@ -28,6 +28,17 @@
 
         @include('projects.partials.phase-stepper', ['project' => $project, 'readiness' => $readiness])
 
+        @include('projects.execution.partials.subnav', ['project' => $project])
+
+        <section aria-labelledby="resumen-titulo" class="space-y-3">
+            <h2 id="resumen-titulo" class="text-lg font-semibold text-slate-950">Resumen</h2>
+            <dl class="grid gap-4 sm:grid-cols-3">
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"><dt class="text-sm text-slate-700">Avance ponderado</dt><dd class="text-2xl font-bold text-slate-950">{{ number_format($progress, 1) }} %</dd></div>
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"><dt class="text-sm text-slate-700">Horas registradas</dt><dd class="text-2xl font-bold text-slate-950">{{ number_format($totals['hours'], 2) }}</dd></div>
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"><dt class="text-sm text-slate-700">Costo real</dt><dd class="text-2xl font-bold text-slate-950">$ {{ number_format($totals['cost'], 2) }}</dd></div>
+            </dl>
+        </section>
+
         @if ($hasPendingTransition)
             <p role="status" class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Hay una solicitud de paso de fase pendiente de la PMO: la ejecución queda en solo lectura hasta que se resuelva.</p>
         @elseif (! $canEdit)

@@ -55,6 +55,7 @@ final class TaskService
         $task = ProjectTask::query()->create([
             'project_id' => (string) $project->getKey(),
             ...$fields,
+            'progress_history' => $this->withHistory([], $fields['progress']),
             'status' => TaskStatus::PorHacer->value,
             'created_by' => (string) $actor->getKey(),
             'updated_by' => (string) $actor->getKey(),
@@ -75,7 +76,8 @@ final class TaskService
         $this->assertBelongs($project, $task);
 
         $before = $this->snapshot($task);
-        $task->update([...$this->normalize($project, $data, $task->status, $task->progress), 'updated_by' => (string) $actor->getKey()]);
+        $fields = $this->normalize($project, $data, $task->status, $task->progress);
+        $task->update([...$fields, 'progress_history' => $this->withHistory($task->progress_history, $fields['progress']), 'updated_by' => (string) $actor->getKey()]);
 
         $after = $this->snapshot($task->refresh());
         $changed = array_keys(array_filter($after, static fn (mixed $value, string $field): bool => ($before[$field] ?? null) != $value, ARRAY_FILTER_USE_BOTH));
@@ -109,7 +111,12 @@ final class TaskService
         }
 
         $old = ['task_id' => (string) $task->getKey(), 'status' => $task->status->value, 'progress' => $task->progress];
-        $task->update(['status' => $status->value, 'progress' => $newProgress, 'updated_by' => (string) $actor->getKey()]);
+        $task->update([
+            'status' => $status->value,
+            'progress' => $newProgress,
+            'progress_history' => $this->withHistory($task->progress_history, $newProgress),
+            'updated_by' => (string) $actor->getKey(),
+        ]);
 
         $this->audit($actor, 'execution_task.moved', $task, $old, ['task_id' => (string) $task->getKey(), 'status' => $status->value, 'progress' => $newProgress], $ipAddress);
         $this->deliverableSync->recalculate($project, $actor, 'ejecucion', $ipAddress);
@@ -131,6 +138,26 @@ final class TaskService
 
         $this->audit($actor, 'execution_task.deleted', $task, $before, null, $ipAddress);
         $this->deliverableSync->recalculate($project, $actor, 'ejecucion', $ipAddress);
+    }
+
+    /**
+     * Historial de avance con una entrada por día; solo registra cambios de avance.
+     *
+     * @param  list<array{date: string, progress: int}>  $history
+     * @return list<array{date: string, progress: int}>
+     */
+    private function withHistory(array $history, int $progress): array
+    {
+        $last = $history === [] ? null : $history[array_key_last($history)];
+        if ($last !== null && $last['progress'] === $progress) {
+            return $history;
+        }
+
+        $today = CarbonImmutable::now('UTC')->format('Y-m-d');
+        $history = array_values(array_filter($history, static fn (array $entry): bool => $entry['date'] !== $today));
+        $history[] = ['date' => $today, 'progress' => $progress];
+
+        return $history;
     }
 
     private function assertBelongs(Project $project, ProjectTask $task): void

@@ -30,6 +30,7 @@ class ProjectTaskFactory extends Factory
             'assignee_name' => fake()->name(),
             'status' => TaskStatus::PorHacer->value,
             'progress' => 0,
+            'progress_history' => [],
             'start_date' => '2027-03-01',
             'end_date' => '2027-03-10',
         ];

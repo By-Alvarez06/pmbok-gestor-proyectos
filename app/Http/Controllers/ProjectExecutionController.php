@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\ProjectTask;
 use App\Models\User;
 use App\Services\BaselineService;
+use App\Services\ExecutionMetricsService;
 use App\Services\PhaseEngineService;
 use App\Services\TaskService;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ final class ProjectExecutionController extends Controller
         private readonly TaskService $taskService,
         private readonly PhaseEngineService $phaseEngine,
         private readonly BaselineService $baseline,
+        private readonly ExecutionMetricsService $metrics,
     ) {}
 
     public function show(Request $request, Project $project): View
@@ -45,6 +47,8 @@ final class ProjectExecutionController extends Controller
             'board' => $board,
             'statuses' => TaskStatus::cases(),
             'total' => array_sum(array_map('count', $board)),
+            'totals' => $this->metrics->totals($project),
+            'progress' => $this->metrics->weightedProgress($project),
             'canEdit' => $actor->can('editExecution', $project) && ! $hasPending,
             'hasPendingTransition' => $hasPending,
             'editing' => $editing,

@@ -22,6 +22,7 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property string $assignee_name
  * @property TaskStatus $status
  * @property int $progress
+ * @property list<array{date: string, progress: int}> $progress_history
  * @property string $start_date
  * @property string $end_date
  * @property string|null $created_by
@@ -47,6 +48,7 @@ class ProjectTask extends Model
         'assignee_name',
         'status',
         'progress',
+        'progress_history',
         'start_date',
         'end_date',
         'created_by',

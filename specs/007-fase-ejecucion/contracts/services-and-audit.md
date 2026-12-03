@@ -12,7 +12,8 @@
 | `totals(Project)` | `{hours, cost}` del proyecto |
 | `totalsByTask(Project)` | `[task_id => {hours, cost}]` |
 | `actualCostTo(Project, CarbonInterface)` | AC acumulado con `date ≤ fecha` |
-| `weightedProgress(Project)` | 0–100, ponderado por duración planificada de cada tarea |
+| `weightedProgress(Project)` | 0–100 actual, ponderado por duración planificada de cada tarea |
+| `weightedProgressAt(Project, CarbonInterface)` | 0–100 a una fecha de corte según `progress_history` (sin historial usa el avance actual) |
 | `taskCounts(Project)` | por estado |
 
 Casos de prueba numéricos: tareas de 10 y 30 días con avances 100 y 50 ⇒ `(100×10 + 50×30)/40 = 62,5`; entradas de 100,00 (día 1) y 250,50 (día 5) ⇒ AC al día 3 = 100,00 y al día 5 = 350,50.

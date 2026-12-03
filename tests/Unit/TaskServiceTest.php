@@ -207,3 +207,15 @@ it('agrupa el tablero por columna en orden de creación', function (): void {
         ->and($board['en_curso'][0]->name)->toBe('A')
         ->and($board['hecha'])->toBe([]);
 });
+
+it('guarda el historial de avance con una entrada por día', function (): void {
+    $today = now('UTC')->format('Y-m-d');
+    $task = $this->service->create($this->manager, $this->project, taskData());
+    expect($task->progress_history)->toBe([['date' => $today, 'progress' => 0]]);
+
+    $task = $this->service->move($this->manager, $this->project, $task, TaskStatus::EnCurso, 40);
+    $task = $this->service->move($this->manager, $this->project, $task, TaskStatus::Hecha);
+    $task = $this->service->update($this->manager, $this->project, $task, taskData(['name' => 'Nuevo nombre']));
+
+    expect($task->progress_history)->toBe([['date' => $today, 'progress' => 100]]);
+});

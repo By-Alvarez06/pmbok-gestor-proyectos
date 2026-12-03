@@ -18,6 +18,7 @@ use App\Http\Controllers\ProjectPlanController;
 use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\WorkEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StatusController::class, 'show'])->name('status.home');
@@ -70,6 +71,10 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::put('/{project}/ejecucion/tareas/{task}', [ProjectTaskController::class, 'update'])->name('execution.tasks.update');
         Route::patch('/{project}/ejecucion/tareas/{task}/estado', [ProjectTaskController::class, 'move'])->name('execution.tasks.move');
         Route::delete('/{project}/ejecucion/tareas/{task}', [ProjectTaskController::class, 'destroy'])->name('execution.tasks.destroy');
+        Route::get('/{project}/ejecucion/horas', [WorkEntryController::class, 'index'])->name('execution.entries.index');
+        Route::post('/{project}/ejecucion/horas', [WorkEntryController::class, 'store'])->name('execution.entries.store');
+        Route::put('/{project}/ejecucion/horas/{entry}', [WorkEntryController::class, 'update'])->name('execution.entries.update');
+        Route::delete('/{project}/ejecucion/horas/{entry}', [WorkEntryController::class, 'destroy'])->name('execution.entries.destroy');
 
         Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
         Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');
