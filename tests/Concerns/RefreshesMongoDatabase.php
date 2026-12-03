@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Concerns;
+
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use MongoDB\Laravel\Connection as MongoConnection;
+
+/**
+ * Garantiza migraciones/índices en MongoDB y limpia colecciones entre pruebas.
+ */
+trait RefreshesMongoDatabase
+{
+    protected static bool $mongoMigrated = false;
+
+    protected function setUpRefreshesMongoDatabase(): void
+    {
+        if (! static::$mongoMigrated) {
+            Artisan::call('migrate', ['--force' => true]);
+            static::$mongoMigrated = true;
+        }
+
+        $connection = DB::connection('mongodb');
+        if (! $connection instanceof MongoConnection) {
+            return;
+        }
+
+        $database = $connection->getDatabase();
+        foreach (['users', 'password_reset_tokens', 'audit_logs', 'projects'] as $collection) {
+            $database->selectCollection($collection)->deleteMany([]);
+        }
+    }
+}

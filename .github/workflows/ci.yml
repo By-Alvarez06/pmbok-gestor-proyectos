@@ -49,7 +49,7 @@ jobs:
         run: ./vendor/bin/pint --test
 
       - name: Analizar tipos con Larastan
-        run: ./vendor/bin/phpstan analyse
+        run: ./vendor/bin/phpstan analyse --memory-limit=512M
 
   tests:
     name: Suite de pruebas y cobertura
@@ -94,9 +94,13 @@ jobs:
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Preparar entorno de pruebas
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017
+          MONGODB_DATABASE: pmbok_gestor_testing
         run: |
           cp .env.example .env
           php artisan key:generate --force
+          php artisan migrate --force
           mkdir -p build/logs
 
       - name: Compilar assets frontend

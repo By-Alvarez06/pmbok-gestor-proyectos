@@ -1,24 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use App\Models\AuditLog;
+use App\Models\Project;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
+use App\Policies\ProjectPolicy;
+use App\Policies\UserPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Project::class, ProjectPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        RateLimiter::for('login', static function (Request $request): Limit {
+            $rawEmail = $request->input('email', '');
+            $email = is_string($rawEmail) ? mb_strtolower(trim($rawEmail)) : '';
+
+            return Limit::perMinute(5)->by($email.'|'.$request->ip());
+        });
+
+        RateLimiter::for('password-reset', static function (Request $request): Limit {
+            $rawEmail = $request->input('email', '');
+            $email = is_string($rawEmail) ? mb_strtolower(trim($rawEmail)) : '';
+
+            return Limit::perMinute(5)->by('reset|'.$email.'|'.$request->ip());
+        });
     }
 }

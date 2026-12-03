@@ -31,7 +31,18 @@
     outline-offset: 3px;
 }
 
-:where(a:any-link, button):focus-visible {
+:where(a:any-link, button, input, select, textarea):focus-visible {
     outline: 3px solid #1d4ed8;
     outline-offset: 3px;
+}
+
+dialog:modal {
+    margin: auto;
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    background-color: rgb(15 23 42 / 0.55);
+    overflow: hidden;
+    overscroll-behavior: contain;
 }
