@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\PhaseTransitionStatus;
+use App\Enums\ProjectPhase;
 use App\Models\AuditLog;
+use App\Models\PhaseDeliverableTemplate;
+use App\Models\PhaseTransition;
 use App\Models\Project;
 use App\Models\User;
 use Tests\Concerns\RefreshesMongoDatabase;
@@ -122,4 +126,51 @@ it('revoca o concede acceso inmediatamente al reasignar manager_id de un proyect
 
     $this->actingAs($managerA)->get('/proyectos/'.$project->getKey())->assertForbidden();
     $this->actingAs($managerB)->get('/proyectos/'.$project->getKey())->assertOk();
+});
+
+it('impide a otro Administrador o al propio gerente cruzar acciones de entregables o aprobación de fases', function (): void {
+    $managerA = User::factory()->administrador()->create();
+    $managerB = User::factory()->administrador()->create();
+    $superadmin = User::factory()->superadmin()->create();
+
+    $projectA = Project::factory()->create(['manager_id' => (string) $managerA->getKey()]);
+    $template = PhaseDeliverableTemplate::factory()->create(['phase' => ProjectPhase::Inicio->value]);
+
+    $pending = PhaseTransition::query()->create([
+        'project_id' => (string) $projectA->getKey(),
+        'transition_type' => 'avance',
+        'from_phase' => ProjectPhase::Inicio->value,
+        'to_phase' => ProjectPhase::Planificacion->value,
+        'status' => PhaseTransitionStatus::Pendiente->value,
+        'requested_by' => (string) $managerA->getKey(),
+        'requested_by_name' => $managerA->name,
+        'request_comment' => 'Solicitud válida de prueba',
+        'requested_at' => now('UTC'),
+    ]);
+
+    // Otro Administrador ni Superadmin pueden marcar entregables o solicitar paso
+    $this->actingAs($managerB)
+        ->patch('/proyectos/'.$projectA->getKey().'/entregables/'.$template->getKey(), ['completed' => '1'])
+        ->assertForbidden();
+
+    $this->actingAs($superadmin)
+        ->patch('/proyectos/'.$projectA->getKey().'/entregables/'.$template->getKey(), ['completed' => '1'])
+        ->assertForbidden();
+
+    $this->actingAs($managerB)
+        ->post('/proyectos/'.$projectA->getKey().'/transiciones', ['comment' => 'Intento ajeno'])
+        ->assertForbidden();
+
+    // Administrador no puede autoaprobar, rechazar ni retroceder
+    $this->actingAs($managerA)
+        ->post('/proyectos/'.$projectA->getKey().'/transiciones/'.$pending->getKey().'/aprobar', ['comment' => 'Autoaprobación'])
+        ->assertForbidden();
+
+    $this->actingAs($managerA)
+        ->post('/proyectos/'.$projectA->getKey().'/transiciones/'.$pending->getKey().'/rechazar', ['comment' => 'Autorechazo'])
+        ->assertForbidden();
+
+    $this->actingAs($managerA)
+        ->post('/proyectos/'.$projectA->getKey().'/transiciones/retroceder', ['comment' => 'Retroceso no autorizado'])
+        ->assertForbidden();
 });

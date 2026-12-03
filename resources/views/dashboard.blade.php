@@ -22,12 +22,38 @@
                     <h2 class="text-lg font-semibold text-slate-950">Proyectos</h2>
                     <p class="mt-2 text-sm text-slate-700">
                         {{ $user->isSuperadmin()
-                            ? 'Consulta el listado de proyectos del portafolio en modo lectura.'
-                            : 'Consulta y actualiza tus proyectos asignados con aislamiento estricto.' }}
+                            ? 'Consulta el portafolio completo por fase, gerente y estado.'
+                            : 'Consulta y gestiona los entregables y pasos de fase de tus proyectos asignados.' }}
                     </p>
-                    <a href="{{ route('projects.index') }}"
+                    @if ($user->isSuperadmin())
+                        <p class="mt-2 text-xs font-semibold text-blue-900">
+                            Solicitudes de paso pendientes: {{ $pendingTransitionsCount }}
+                        </p>
+                    @endif
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a href="{{ route('projects.index') }}"
+                           class="inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                            Ir a proyectos
+                        </a>
+                        @if ($user->isSuperadmin() && Route::has('admin.projects.create'))
+                            <a href="{{ route('admin.projects.create') }}"
+                               class="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-100">
+                                Registrar proyecto
+                            </a>
+                        @endif
+                    </div>
+                </article>
+            @endif
+
+            @if ($user->isSuperadmin() && Route::has('admin.deliverables.index'))
+                <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+                    <h2 class="text-lg font-semibold text-slate-950">Entregables PMBOK</h2>
+                    <p class="mt-2 text-sm text-slate-700">
+                        Configura entregables obligatorios y dominios de desempeño por cada fase del ciclo de vida.
+                    </p>
+                    <a href="{{ route('admin.deliverables.index') }}"
                        class="mt-4 inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
-                        Ir a proyectos
+                        Configurar catálogo
                     </a>
                 </article>
             @endif

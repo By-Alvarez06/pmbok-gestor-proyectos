@@ -56,6 +56,14 @@
                                     </a>
                                 </li>
                             @endif
+                            @if (Route::has('admin.deliverables.index'))
+                                <li>
+                                    <a href="{{ route('admin.deliverables.index') }}"
+                                       class="inline-flex min-h-10 items-center rounded-md px-3 py-2 text-slate-800 hover:bg-slate-100 hover:text-slate-950">
+                                        Entregables PMBOK
+                                    </a>
+                                </li>
+                            @endif
                             @if (Route::has('admin.audit.index'))
                                 <li>
                                     <a href="{{ route('admin.audit.index') }}"

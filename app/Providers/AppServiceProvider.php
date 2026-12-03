@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\AuditLog;
+use App\Models\PhaseDeliverableTemplate;
 use App\Models\Project;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
+use App\Policies\PhaseDeliverableTemplatePolicy;
 use App\Policies\ProjectPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Project::class, ProjectPolicy::class);
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        Gate::policy(PhaseDeliverableTemplate::class, PhaseDeliverableTemplatePolicy::class);
         RateLimiter::for('login', static function (Request $request): Limit {
             $rawEmail = $request->input('email', '');
             $email = is_string($rawEmail) ? mb_strtolower(trim($rawEmail)) : '';

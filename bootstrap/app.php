@@ -37,7 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
             $entityType = match (true) {
                 $request->is('admin/usuarios*') => 'user',
                 $request->is('admin/auditoria*') => 'audit_log',
-                $request->is('proyectos*') => 'project',
+                $request->is('admin/entregables*') => 'deliverable_template',
+                $request->is('admin/proyectos*', 'proyectos*') => 'project',
                 default => 'auth',
             };
 

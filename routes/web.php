@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\PhaseDeliverableTemplateController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
+use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,9 +44,36 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/', [ProjectAccessController::class, 'index'])->name('index');
         Route::get('/{project}', [ProjectAccessController::class, 'show'])->name('show');
         Route::put('/{project}', [ProjectAccessController::class, 'update'])->name('update');
+
+        Route::patch('/{project}/entregables/{template}', [ProjectPhaseController::class, 'toggleDeliverable'])
+            ->name('deliverables.toggle');
+        Route::post('/{project}/transiciones', [ProjectPhaseController::class, 'requestTransition'])
+            ->name('transitions.request');
+        Route::post('/{project}/transiciones/retroceder', [ProjectPhaseController::class, 'rollback'])
+            ->name('transitions.rollback');
+        Route::post('/{project}/transiciones/{transition}/aprobar', [ProjectPhaseController::class, 'approveTransition'])
+            ->name('transitions.approve');
+        Route::post('/{project}/transiciones/{transition}/rechazar', [ProjectPhaseController::class, 'rejectTransition'])
+            ->name('transitions.reject');
     });
 
     Route::get('/admin/auditoria', [AuditLogController::class, 'index'])->name('admin.audit.index');
+
+    Route::prefix('admin/entregables')->name('admin.deliverables.')->group(function (): void {
+        Route::get('/', [PhaseDeliverableTemplateController::class, 'index'])->name('index');
+        Route::get('/crear', [PhaseDeliverableTemplateController::class, 'create'])->name('create');
+        Route::post('/', [PhaseDeliverableTemplateController::class, 'store'])->name('store');
+        Route::get('/{template}/editar', [PhaseDeliverableTemplateController::class, 'edit'])->name('edit');
+        Route::put('/{template}', [PhaseDeliverableTemplateController::class, 'update'])->name('update');
+        Route::patch('/{template}/estado', [PhaseDeliverableTemplateController::class, 'toggleStatus'])->name('toggle-status');
+    });
+
+    Route::prefix('admin/proyectos')->name('admin.projects.')->group(function (): void {
+        Route::get('/crear', [AdminProjectController::class, 'create'])->name('create');
+        Route::post('/', [AdminProjectController::class, 'store'])->name('store');
+        Route::get('/{project}/editar', [AdminProjectController::class, 'edit'])->name('edit');
+        Route::put('/{project}', [AdminProjectController::class, 'update'])->name('update');
+    });
 
     Route::prefix('admin/usuarios')->name('admin.users.')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->name('index');

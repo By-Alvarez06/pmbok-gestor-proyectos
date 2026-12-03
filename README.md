@@ -4,39 +4,58 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 
 ---
 
-## Prerrequisitos
+## 1. Estado actual del proyecto (specs implementadas `001`–`003`)
+
+| Spec | Rama / Estado | Alcance implementado |
+|---|---|---|
+| `001-base-y-ci` | Integrada en `main` | Esqueleto **Laravel 13** (PHP 8.4-FPM en Docker) + **MongoDB 8.0**, Tailwind CSS v4, vistas públicas de estado (`/`, `/estado`, `/health`), Pint, Larastan nivel 6, Pest + PCOV, SonarQube Quality Gate y comentario automático en PR. |
+| `002-usuarios-roles` | Integrada en `main` | Autenticación propia por sesión (`/login`, `/logout`, `/contrasena/olvide`), roles (`Superadmin` / `Administrador`), gestión de usuarios (`/admin/usuarios*`) con protección al último Superadmin activo, aislamiento base por proyecto (`ProjectPolicy` + `Project::visibleTo()`), captura `403` (`access.denied`) y bitácora inmutable `audit_logs` (`/admin/auditoria`). |
+| `003-portafolio-fases` | Implementada en `003-portafolio-fases` | Alta, edición y reasignación de gerente en proyectos (`/admin/proyectos/*`), filtros combinados del portafolio (`/proyectos`), catálogo configurable de entregables por fase vinculados a los 8 dominios de desempeño PMBOK 7 (`/admin/entregables/*` con 15 entregables semilla), motor secuencial estricto de las 5 fases (`PhaseEngineService`), aprobación/rechazo/retroceso excepcional con snapshot congelado, archivo en solo lectura al aprobar `Cierre` e indicador guiado WCAG 2.2 AA (`phase-stepper.blade.php`). |
+
+---
+
+## 2. Prerrequisitos
 
 - **Docker** (`>= 24`) y **Docker Compose** (`>= 2.20`)
+- **Node.js** (`>= 22`, para compilar assets locales con Vite y probar el formateador JS de PR)
 - **Git**
 
 *(No se requiere PHP ni Composer instalados en el sistema anfitrión: todo el ciclo PHP/Laravel corre dentro del contenedor `app`.)*
 
 ---
 
-## Arranque local en un comando
+## 3. Arranque local desde cero y carga de datos
 
 ```bash
+# 1. Asegurar main actualizado (o crear/cambiar a tu rama de spec)
+git checkout main && git pull --ff-only origin main
+
+# 2. Levantar entorno base: PHP 8.4 (app), Nginx (:8000) y MongoDB 8.0 (:27017)
 docker compose up -d
-```
 
-Al iniciar por primera vez, el *entrypoint* de `app` instala dependencias si faltan, crea `.env` desde `.env.example`, genera `APP_KEY` y compila los assets con Vite. Luego ejecuta migraciones de índices MongoDB y el *seeder* idempotente inicial:
+# 3. Compilar assets frontend (CSS Tailwind v4 + JS)
+npm install && npm run build
 
-```bash
+# 4. Crear índices MongoDB y cargar datos semilla idempotentes
 docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan migrate --seed
 ```
 
-Credenciales iniciales configurables en `.env` (`SEED_SUPERADMIN_NAME`, `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, con valores base en `.env.example`: `admin@pmbok.local` / `CambioObligatorio2026!`).
+Si necesitas restablecer la base de datos local desde cero en cualquier momento:
 
-Rutas principales:
+```bash
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan migrate:fresh --seed --force
+```
 
-- **Página de estado (ES / WCAG 2.2 AA):** `http://localhost:8000` y `http://localhost:8000/estado`
-- **Diagnóstico JSON:** `http://localhost:8000/health` (`200 OK` operativo · `503 Service Unavailable` degradado si MongoDB no responde)
-- **Autenticación y recuperación:** `http://localhost:8000/login` y `http://localhost:8000/contrasena/olvide` (`MAIL_MAILER=log` registra los enlaces de recuperación en `storage/logs/laravel.log`)
-- **Panel privado:** `http://localhost:8000/panel`
-- **Gestión de usuarios (solo Superadmin):** `http://localhost:8000/admin/usuarios`
-- **Bitácora de auditoría (solo Superadmin):** `http://localhost:8000/admin/auditoria`
-- **Proyectos (aislamiento estricto por gerente / lectura global Superadmin):** `http://localhost:8000/proyectos`
-- **MongoDB 8.0:** puerto `27017` (configurable con `MONGODB_PORT`)
+### Datos iniciales creados por `--seed`
+
+1. **Superadmin inicial** (`DatabaseSeeder`, configurable en `.env` con `SEED_SUPERADMIN_NAME`, `SEED_SUPERADMIN_EMAIL` y `SEED_SUPERADMIN_PASSWORD`):
+   - **Correo por defecto:** `admin@pmbok.local`
+   - **Contraseña por defecto:** `CambioObligatorio2026!`
+2. **Catálogo base PMBOK 7** (`PhaseDeliverableTemplateSeeder`):
+   - `15` entregables distribuidos en las 5 fases (`Inicio`, `Planificación`, `Ejecución`, `Seguimiento y control`, `Cierre`) vinculados a los 8 dominios de desempeño del PMBOK 7.ª edición.
+   - Ejecutar `php artisan db:seed --force` nuevamente es idempotente y no duplica usuarios ni plantillas.
+
+*(Nota sobre permisos en Docker Linux: usar `-u 1000:1000 -e HOME=/tmp` evita generar caches o artefactos propiedad de `root` en la carpeta del proyecto.)*
 
 ### Perfil opcional de calidad (SonarQube local)
 
@@ -48,22 +67,56 @@ Expone SonarQube Community en `http://localhost:9000` respaldado por PostgreSQL.
 
 ---
 
-## Comandos de calidad y pruebas
+## 4. Mapa de rutas y guía rápida para probar la aplicación
 
-Ejecutar dentro del contenedor `app` (sin requerir PHP en el host):
+| Rol requerido | Ruta | Descripción |
+|---|---|---|
+| Público | `http://localhost:8000` · `/estado` | Página de estado del sistema (ES / WCAG 2.2 AA) |
+| Público | `http://localhost:8000/health` | Diagnóstico JSON (`200 OK` / `503` si falla MongoDB) |
+| Invitado | `http://localhost:8000/login` | Inicio de sesión por correo y contraseña |
+| Invitado | `http://localhost:8000/contrasena/olvide` | Solicitud de recuperación (enlace temporal en `storage/logs/laravel.log`) |
+| Autenticado | `http://localhost:8000/panel` | Panel inicial según rol (y conteo de pasos pendientes para Superadmin) |
+| Autenticado | `http://localhost:8000/proyectos` | Portafolio filtrado (`Superadmin` ve todos en lectura; `Administrador` solo los suyos) |
+| Autenticado | `http://localhost:8000/proyectos/{id}` | Indicador de 5 fases, entregables activos, transiciones e historial |
+| Superadmin | `http://localhost:8000/admin/usuarios` | Alta, edición, cambio de rol y activación/desactivación de cuentas |
+| Superadmin | `http://localhost:8000/admin/proyectos/crear` | Registro de proyecto en `Inicio` con asignación de gerente activo `Administrador` |
+| Superadmin | `http://localhost:8000/admin/entregables` | Catálogo configurable de entregables por fase y dominios PMBOK 7 |
+| Superadmin | `http://localhost:8000/admin/auditoria` | Consulta filtrable de la bitácora inmutable `audit_logs` |
+
+### Flujo recomendado para probar manualmente
+
+1. **Crear un gerente (`Administrador`)**: inicia sesión en `/login` con `admin@pmbok.local` / `CambioObligatorio2026!`, ve a `/admin/usuarios/crear` y registra un usuario con rol **Administrador**.
+2. **Registrar un proyecto**: abre `/admin/proyectos/crear`, asigna ese gerente y comprueba que el proyecto nace en fase **Inicio** y estado **Activo**.
+3. **Probar el motor de fases e aislamiento**:
+   - Inicia sesión como el **Administrador** asignado: en `/proyectos/{id}` verás los entregables pendientes y el botón de solicitar paso bloqueado hasta completar todos los obligatorios; intenta abrir `/admin/usuarios` o `/admin/entregables` para comprobar el `403` auditado.
+   - Marca todos los entregables obligatorios de `Inicio` con una nota de evidencia y envía la solicitud de paso a `Planificación`.
+   - Vuelve como **Superadmin** para probar rechazo con motivo o aprobación formal hacia `Planificación`, retroceso excepcional o consulta de todos los eventos en `/admin/auditoria`.
+4. **Probar recuperación de contraseña en local**: como `MAIL_MAILER=log`, el enlace temporal de `/contrasena/olvide` se escribe en el log local:
+   ```bash
+   tail -n 40 storage/logs/laravel.log
+   ```
+
+---
+
+## 5. Comandos de calidad y pruebas
+
+Ejecutar antes de cada *commit* y *Pull Request*:
 
 ```bash
+# Compilar assets Vite (CSS/JS)
+npm run build
+
 # Formato de código (Laravel Pint)
 docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/pint --test
 
-# Análisis estático (Larastan nivel 6)
+# Análisis estático (Larastan nivel 6; requiere --memory-limit=512M en contenedor)
 docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/phpstan analyse --memory-limit=512M
 
-# Pruebas (Pest) con cobertura mínima del 80 % e informes CI
+# Suite completa (Pest) con cobertura mínima del 80 % e informes CI
 docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/pest --coverage --min=80 --coverage-clover=build/logs/clover.xml --log-junit=build/logs/junit.xml
 
-# Compilación de assets frontend
-npm run build
+# Ejecutar un archivo de prueba puntual durante el TDD
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app ./vendor/bin/pest tests/Feature/PhaseEngineWorkflowTest.php
 
 # Pruebas unitarias del formateador de comentarios de PR (Node 22+)
 node --test .github/scripts/format-pr-comment.test.mjs
@@ -71,16 +124,56 @@ node --test .github/scripts/format-pr-comment.test.mjs
 
 ---
 
-## Pipeline de CI/CD y protección de rama en GitHub
+## 6. Cómo continuar con las specs `004`–`012` siguiendo SDD
+
+El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los principios obligatorios en [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
+
+### Specs pendientes y dependencias
+
+| ID | Rama | Spec | Depende de |
+|---|---|---|---|
+| `004` | `004-fase-inicio` | Fase de Inicio (acta de constitución, interesados, sponsor) | `003` |
+| `005` | `005-cmi-basico` | CMI básico de proyecto y de portafolio | `004` |
+| `006` | `006-fase-planificacion` | Fase de Planificación y líneas base | `004` |
+| `007` | `007-fase-ejecucion` | Fase de Ejecución (Kanban, horas, costos reales, incidentes) | `006` |
+| `008` | `008-seguimiento-control` | Seguimiento, control (EVM) y solicitudes de cambio | `007` |
+| `009` | `009-fase-cierre` | Fase de Cierre e informe final | `008` |
+| `010` | `010-cmi-completo` | CMI completo (Balanced Scorecard y exportación PDF/Excel) | `005`, `008` |
+| `011` | `011-observabilidad` | Monitoreo con Prometheus y Grafana en CI/CD | `001`, `003` |
+| `012` | `012-ux-accesibilidad-entrega` | Auditoría UX/WCAG, seeders de demostración y entrega | `009`, `010`, `011` |
+
+### Ciclo de trabajo obligatorio por spec
+
+1. Sincroniza `main` (`git checkout main && git pull --ff-only origin main`).
+2. **`/speckit-specify`**: genera `specs/NNN-nombre/spec.md` y crea la rama `NNN-nombre` (solo qué y por qué, sin tecnología). Usa el prompt correspondiente de [`plan.md`](plan.md).
+3. **`/speckit-clarify`**: resuelve ambigüedades antes de diseñar.
+4. **`/speckit-plan`**: genera `plan.md`, `research.md`, `data-model.md`, `contracts/` y `quickstart.md` cumpliendo el *Constitution Check*.
+5. *(Opcional recomendado en 004–010)* **`/speckit-checklist`**.
+6. **`/speckit-tasks`**: genera `tasks.md` agrupado por historia de usuario con pruebas **antes** que implementación (*Test-First*).
+7. **`/speckit-analyze`**: verifica consistencia cruzada antes de programar.
+8. **`/speckit-implement`**: ejecuta en TDD estricto, verifica Pint, Larastan, Pest (`>= 80 %` en Services y Policies) y WCAG 2.2 AA en español.
+9. Abre el Pull Request hacia `main` y verifica que pasen `static-analysis`, `tests`, `quality-gate` y el comentario automático.
+
+### Reglas críticas del repositorio para el equipo
+
+- **Test-First obligatorio**: escribe primero los tests unitarios y de integración en rojo, confirma que fallan y luego implementa.
+- **Aislamiento estricto**: toda consulta o acción de proyecto debe pasar por `ProjectPolicy` y `Project::visibleTo()`, con pruebas de `403` para gerentes ajenos.
+- **Auditoría inmutable**: registra eventos relevantes mediante `AuditService::record()` y protege contra edición/eliminación.
+- **Base de datos MongoDB en pruebas**: si tu spec agrega nuevas colecciones MongoDB, añade sus nombres al listado de limpieza en [`tests/Concerns/RefreshesMongoDatabase.php`](tests/Concerns/RefreshesMongoDatabase.php).
+- **Skills compartidas**: consulta `pmbok-project-management` (004–010), `senior-architect` (arquitectura/MongoDB) y `modern-web-guidance` (UI/WCAG). **No edites a mano** `.claude/skills/` ni `skills-lock.json`.
+
+---
+
+## 7. Pipeline de CI/CD y protección de rama en GitHub
 
 El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada `pull_request` hacia `main` y cada `push` a `main` en cuatro etapas encadenadas:
 
-1. **`static-analysis`**: `composer install`, `npm ci && npm run build`, Pint (`--test`) y Larastan (`analyse`).
-2. **`tests`** (`needs: static-analysis`, servicio `mongo:8.0`): `node --test .github/scripts/format-pr-comment.test.mjs` y Pest con PCOV (`--min=80`, generando `clover.xml` y `junit.xml`).
+1. **`static-analysis`**: `composer install`, `npm ci && npm run build`, Pint (`--test`) y Larastan (`./vendor/bin/phpstan analyse --memory-limit=512M`).
+2. **`tests`** (`needs: static-analysis`, servicio `mongo:8.0`): `php artisan migrate --force`, `node --test .github/scripts/format-pr-comment.test.mjs` y Pest con PCOV (`--min=80`, generando `clover.xml` y `junit.xml`).
 3. **`quality-gate`** (`needs: tests`): exige `SONAR_TOKEN` y `SONAR_HOST_URL` en modo *fail-closed*, ejecuta `SonarSource/sonarqube-scan-action@v5` y evalúa el *Quality Gate* con `SonarSource/sonarqube-quality-gate-action`.
 4. **`pr-comment`** (`needs: [static-analysis, tests, quality-gate]`, `if: always() && github.event_name == 'pull_request'`): crea o actualiza de forma idempotente el único comentario consolidado en español usando el marcador `<!-- pmbok-quality-report -->`.
 
-### Configuración recomendada en GitHub
+### Configuración en GitHub
 
 1. Configurar en **Settings → Secrets and variables → Actions**:
    - Secret `SONAR_TOKEN`: token de análisis de SonarQube / SonarCloud.
@@ -95,6 +188,6 @@ El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en ca
 ## Documentación SDD
 
 - Requisitos generales: [`prompt.md`](prompt.md)
-- Roadmap de especificaciones: [`plan.md`](plan.md)
+- Roadmap de especificaciones y prompts por spec: [`plan.md`](plan.md)
 - Constitución del proyecto: [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
-- Guía de desarrollo del repositorio: [`CLAUDE.md`](CLAUDE.md)
+- Guía técnica para el equipo y asistentes: [`CLAUDE.md`](CLAUDE.md)
