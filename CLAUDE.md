@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) and human developers continuing specs `004`–`012` in this repository.
 
-## Estado actual del proyecto (specs `001`–`004`)
+## Estado actual del proyecto (specs `001`–`005`)
 
 Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edición, desarrollado bajo **Spec-Driven Development (SDD)** con GitHub Spec Kit (`.specify/memory/constitution.md` v1.0.0) y el roadmap en `plan.md`.
 
@@ -10,16 +10,17 @@ Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edici
 2. **`002-usuarios-roles`** *(integrada en `main`)*: autenticación por sesión (`/login`, `/logout`, `/contrasena/olvide`, `/contrasena/restablecer/{token}`), roles estrictos (`UserRole`: `superadmin` y `administrador`), CRUD de usuarios (`/admin/usuarios*`) con protección al último Superadmin activo, aislamiento base (`ProjectPolicy`, `Project::visibleTo()`, `/proyectos*`), captura global de `403` (`access.denied`), bitácora inmutable `audit_logs` (`/admin/auditoria`) y *seeder* idempotente inicial (`SEED_SUPERADMIN_*`).
 3. **`003-portafolio-fases`** *(implementada)*: gestión completa del portafolio PMO (`/admin/proyectos/*`, filtros combinados en `/proyectos`), catálogo configurable de entregables por fase vinculados a los 8 dominios PMBOK 7 (`/admin/entregables/*`, `PhaseDeliverableTemplateSeeder` con 15 entregables semilla), motor secuencial estricto de las 5 fases (`PhaseEngineService` + `PhaseReadiness`, `PhaseTransition` inmutable al resolverse, instantáneas congeladas en `closed_phase_snapshots`, archivo en solo lectura `archivado` al aprobar `Cierre`) e indicador guiado accesible (`resources/views/projects/partials/phase-stepper.blade.php`).
 4. **`004-fase-inicio`** *(implementada)*: acta de constitución (`project_charters`, `ProjectCharterService`, `/proyectos/{id}/acta`) con estados `borrador`/`lista_para_aprobacion`/`aprobada`, bloqueo optimista por `version` y decisión del sponsor registrada por el Superadmin (copia `preliminary_*` a `projects.planned_*`, incluido el nuevo `planned_end_date`); registro de interesados (`stakeholders`, `StakeholderService`, `/proyectos/{id}/interesados`) con matriz de poder e interés derivada (`StakeholderQuadrant`); los entregables `ini-*` se sincronizan solos (`InitiationDeliverableSync`); `InitiationSnapshot` congela acta e interesados al aprobar el paso a Planificación; migración `000010` recalcula proyectos en Inicio; `InitiationDemoSeeder` solo en local.
+5. **`005-cmi-basico`** *(implementada)*: CMI de proyecto (`/proyectos/{id}/cmi`) y de portafolio (`/cmi`, solo Superadmin) calculados al vuelo por `CmiService` con umbrales en `config/cmi.php` (tiempo en fase, avance de entregables obligatorios, antigüedad de la solicitud de paso); la salud general es el peor indicador (`HealthStatus`). Punto de extensión: la `010` puede añadir indicadores a `CmiService` y exponer los umbrales.
 
-**Próximas specs:** `005-cmi-basico` → `006-fase-planificacion` → `007-fase-ejecucion` → `008-seguimiento-control` → `009-fase-cierre` → `010-cmi-completo` → `011-observabilidad` → `012-ux-accesibilidad-entrega` (ver dependencias y prompts en `plan.md`).
+**Próximas specs:** `006-fase-planificacion` → `006-fase-planificacion` → `007-fase-ejecucion` → `008-seguimiento-control` → `009-fase-cierre` → `010-cmi-completo` → `011-observabilidad` → `012-ux-accesibilidad-entrega` (ver dependencias y prompts en `plan.md`).
 
 ## Estructura principal y entorno local
 
-- `app/Enums/`: `UserRole`, `ProjectPhase`, `PerformanceDomain`, `ProjectStatus`, `PhaseTransitionStatus`, `PhaseTransitionType`, `CharterStatus`, `CharterDecisionType`, `InfluenceLevel`, `StakeholderQuadrant`
+- `app/Enums/`: `UserRole`, `ProjectPhase`, `PerformanceDomain`, `ProjectStatus`, `PhaseTransitionStatus`, `PhaseTransitionType`, `CharterStatus`, `CharterDecisionType`, `InfluenceLevel`, `StakeholderQuadrant`, `HealthStatus`
 - `app/Models/`: `User`, `PasswordResetToken`, `AuditLog` (inmutable), `Project` (`deliverable_states` y `closed_phase_snapshots` embebidos), `PhaseDeliverableTemplate`, `PhaseTransition` (inmutable tras resolverse), `ProjectCharter` (`decisions` embebidas), `Stakeholder`
 - `app/Policies/`: `UserPolicy`, `ProjectPolicy`, `AuditLogPolicy`, `PhaseDeliverableTemplatePolicy`
-- `app/Services/`: `HealthCheckService`, `AuditService`, `PasswordResetService`, `UserManagementService`, `ProjectPortfolioService`, `DeliverableCatalogService`, `PhaseEngineService`, `ProjectCharterService`, `StakeholderService`, `InitiationDeliverableSync`, `InitiationSnapshot`
-- `app/Http/Controllers/`: `StatusController`, `DashboardController`, `ProjectAccessController`, `ProjectPhaseController`, `ProjectCharterController`, `StakeholderController`, `Auth/*`, `Admin/*`
+- `app/Services/`: `HealthCheckService`, `AuditService`, `PasswordResetService`, `UserManagementService`, `ProjectPortfolioService`, `DeliverableCatalogService`, `PhaseEngineService`, `ProjectCharterService`, `StakeholderService`, `InitiationDeliverableSync`, `InitiationSnapshot`, `CmiService`
+- `app/Http/Controllers/`: `StatusController`, `DashboardController`, `ProjectAccessController`, `ProjectPhaseController`, `ProjectCharterController`, `StakeholderController`, `CmiController`, `Auth/*`, `Admin/*`
 - `app/Http/Middleware/EnsureUserIsActive.php`, `app/Http/Requests/`, `app/Rules/ActiveManagerRule.php`, `app/Support/` (`ServiceCheckResult`, `SystemHealthStatus`, `PhaseReadiness`)
 - `resources/views/`: `layouts/app.blade.php`, `status.blade.php`, `dashboard.blade.php`, `errors/403.blade.php`, `auth/*`, `admin/{users,projects,deliverables,audit}/*`, `projects/{index,show,partials/phase-stepper}.blade.php` (español, WCAG 2.2 AA)
 - `database/migrations/` (7 migraciones de índices MongoDB) y `database/seeders/` (`DatabaseSeeder.php` y `PhaseDeliverableTemplateSeeder.php`)
