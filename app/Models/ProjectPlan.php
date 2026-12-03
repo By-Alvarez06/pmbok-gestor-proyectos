@@ -109,4 +109,40 @@ class ProjectPlan extends Model
     {
         return round(array_sum(array_map(static fn (array $item): float => (float) ($item['amount'] ?? 0), $this->items(PlanSection::Presupuesto))), 2);
     }
+
+    /**
+     * Cumplimiento de los entregables gestionados de Planificación, por código de plantilla (FR-011).
+     *
+     * @return array<string, array{done: bool, note: string}>
+     */
+    public function completeness(): array
+    {
+        $count = fn (PlanSection $section): int => count($this->items($section));
+        $rationale = is_string($this->approach_rationale) && trim($this->approach_rationale) !== '';
+        $approach = $this->getAttribute('approach');
+        $approachDone = $approach instanceof DevelopmentApproach && $rationale;
+
+        return [
+            'pla-enfoque-desarrollo' => [
+                'done' => $approachDone,
+                'note' => $approachDone ? 'Enfoque '.($approach instanceof DevelopmentApproach ? $approach->label() : '').' definido y justificado.' : 'Falta elegir el enfoque y su justificación.',
+            ],
+            'pla-alcance-edt-backlog' => [
+                'done' => $count(PlanSection::Alcance) >= 1,
+                'note' => 'Elementos de alcance registrados: '.$count(PlanSection::Alcance).'.',
+            ],
+            'pla-cronograma-presupuesto' => [
+                'done' => $count(PlanSection::Cronograma) >= 1 && $count(PlanSection::Presupuesto) >= 1,
+                'note' => 'Actividades: '.$count(PlanSection::Cronograma).' · Partidas: '.$count(PlanSection::Presupuesto).'.',
+            ],
+            'pla-raci-riesgos-comunicaciones' => [
+                'done' => $count(PlanSection::Raci) >= 1 && $count(PlanSection::Riesgos) >= 1 && $count(PlanSection::Comunicaciones) >= 1,
+                'note' => 'RACI: '.$count(PlanSection::Raci).' · Riesgos: '.$count(PlanSection::Riesgos).' · Comunicaciones: '.$count(PlanSection::Comunicaciones).'.',
+            ],
+            'pla-criterios-calidad' => [
+                'done' => $count(PlanSection::Calidad) >= 1,
+                'note' => 'Criterios de calidad registrados: '.$count(PlanSection::Calidad).'.',
+            ],
+        ];
+    }
 }
