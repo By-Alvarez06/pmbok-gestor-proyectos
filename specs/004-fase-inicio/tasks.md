@@ -24,7 +24,7 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 
 **Purpose**: Dejar el entorno listo; no hay dependencias nuevas que instalar.
 
-- [ ] T001 Partir de `main` actualizado en la rama `004-fase-inicio`, levantar `docker compose up -d`, ejecutar `migrate:fresh --seed` y confirmar que la suite actual pasa en verde antes de tocar código (línea base)
+- [x] T001 Partir de `main` actualizado en la rama `004-fase-inicio`, levantar `docker compose up -d`, ejecutar `migrate:fresh --seed` y confirmar que la suite actual pasa en verde antes de tocar código (línea base)
 - [ ] T002 Consultar la skill `modern-web-guidance` (formularios, tablas, diálogos, accesibilidad) y anotar en el PR las guías aplicadas a las vistas de esta spec
 
 ---
@@ -37,23 +37,23 @@ description: "Lista de tareas de la spec 004-fase-inicio"
 
 ### Tests de la fundación (escribir primero) ⚠️
 
-- [ ] T003 [P] Ampliar `tests/Unit/ProjectPolicyTest.php` con `editCharter` (gerente asignado, activo, fase `Inicio`; falla en otra fase, archivado, Superadmin u otro gerente) y `recordSponsorDecision` (solo Superadmin activo, proyecto activo en `Inicio`) según [contracts/services-and-audit.md §1](contracts/services-and-audit.md)
-- [ ] T004 [P] Ampliar `tests/Unit/PhaseEngineServiceTest.php`: `syncManagedDeliverable` marca y desmarca, omite plantillas inactivas o ausentes o de otra fase, no audita si no hay cambio, audita `project.deliverable_synced`; `toggleDeliverable` rechaza los 3 códigos de `MANAGED_TEMPLATE_CODES`; `approveTransition` guarda `artifacts` de un contribuyente falso de la fase cerrada; `hasPendingTransition` es público
-- [ ] T005 [P] Crear `tests/Unit/InitiationDeliverableSyncTest.php`: las 3 condiciones de [data-model.md §6](data-model.md), idempotencia, recálculo que descarta marcas manuales previas y omisión de proyectos fuera de `Inicio`
+- [x] T003 [P] Ampliar `tests/Unit/ProjectPolicyTest.php` con `editCharter` (gerente asignado, activo, fase `Inicio`; falla en otra fase, archivado, Superadmin u otro gerente) y `recordSponsorDecision` (solo Superadmin activo, proyecto activo en `Inicio`) según [contracts/services-and-audit.md §1](contracts/services-and-audit.md)
+- [x] T004 [P] Ampliar `tests/Unit/PhaseEngineServiceTest.php`: `syncManagedDeliverable` marca y desmarca, omite plantillas inactivas o ausentes o de otra fase, no audita si no hay cambio, audita `project.deliverable_synced`; `toggleDeliverable` rechaza los 3 códigos de `MANAGED_TEMPLATE_CODES`; `approveTransition` guarda `artifacts` de un contribuyente falso de la fase cerrada; `hasPendingTransition` es público
+- [x] T005 [P] Crear `tests/Unit/InitiationDeliverableSyncTest.php`: las 3 condiciones de [data-model.md §6](data-model.md), idempotencia, recálculo que descarta marcas manuales previas y omisión de proyectos fuera de `Inicio`
 
 ### Implementación de la fundación
 
-- [ ] T006 [P] Crear enums `app/Enums/CharterStatus.php`, `CharterDecisionType.php`, `InfluenceLevel.php` y `StakeholderQuadrant.php` con `label()` en español, `values()` y `StakeholderQuadrant::from(power, interest)` + `suggestedStrategy()` según [data-model.md §5](data-model.md) y la tabla de cuadrantes de §3
-- [ ] T007 [P] Crear migraciones de índices `database/migrations/2026_12_04_000008_create_project_charters_indexes.php` (`ProjectCharter.project_id` único, `ProjectCharter.status`) y `2026_12_04_000009_create_stakeholders_indexes.php` (`Stakeholder.project_id` + `Stakeholder.name`) según [data-model.md §2–§3](data-model.md)
-- [ ] T008 [P] Crear `app/Models/ProjectCharter.php` (conexión `mongodb`, tabla `project_charters`, casts de `ProjectCharter.status`, `ProjectCharter.preliminary_start_date`, `ProjectCharter.preliminary_end_date`, `ProjectCharter.approved_at`; `ProjectCharter.decisions` como array nativo sin cast `array`; relación `project()`) y `database/factories/ProjectCharterFactory.php` con estados `draft()`, `ready()`, `approved()` usando `function () {}` según [data-model.md §2](data-model.md)
-- [ ] T009 [P] Crear `app/Models/Stakeholder.php` (casts de `Stakeholder.power` y `Stakeholder.interest` a `InfluenceLevel`, accesor `quadrant()`, relación `project()`) y `database/factories/StakeholderFactory.php` según [data-model.md §3](data-model.md)
-- [ ] T010 Ampliar `app/Models/Project.php` con `Project.planned_end_date` (fillable, cast `date`) y relaciones `charter()` (hasOne) y `stakeholders()` (hasMany) según [data-model.md §4](data-model.md)
-- [ ] T011 Registrar `project_charters` y `stakeholders` en `tests/Concerns/RefreshesMongoDatabase.php`
-- [ ] T012 Añadir `editCharter` y `recordSponsorDecision` a `app/Policies/ProjectPolicy.php` (hace pasar T003)
-- [ ] T013 Crear `app/Contracts/PhaseSnapshotContributor.php` y declarar la etiqueta `phase.snapshot_contributors` en `app/Providers/AppServiceProvider.php` (la inyección en el constructor se hace en T014)
-- [ ] T014 Ampliar `app/Services/PhaseEngineService.php`: constructor que recibe los contribuyentes etiquetados en T013, constante `MANAGED_TEMPLATE_CODES`, `syncManagedDeliverable()`, extracción del método privado que escribe `deliverable_states` (compartido con `toggleDeliverable`), rechazo de códigos gestionados en `toggleDeliverable`, `artifacts` de los contribuyentes en `approveTransition` y `hasPendingTransition` público (hace pasar T004)
-- [ ] T015 Crear `app/Services/InitiationDeliverableSync.php` con `recalculate(Project, ?User, string $source, ?string $ip)` según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T005)
-- [ ] T016 Añadir al `match` de `bootstrap/app.php`, antes de `proyectos*`, `proyectos/*/acta*` → `project_charter` y `proyectos/*/interesados*` → `stakeholder`
+- [x] T006 [P] Crear enums `app/Enums/CharterStatus.php`, `CharterDecisionType.php`, `InfluenceLevel.php` y `StakeholderQuadrant.php` con `label()` en español, `values()` y `StakeholderQuadrant::from(power, interest)` + `suggestedStrategy()` según [data-model.md §5](data-model.md) y la tabla de cuadrantes de §3
+- [x] T007 [P] Crear migraciones de índices `database/migrations/2026_12_04_000008_create_project_charters_indexes.php` (`ProjectCharter.project_id` único, `ProjectCharter.status`) y `2026_12_04_000009_create_stakeholders_indexes.php` (`Stakeholder.project_id` + `Stakeholder.name`) según [data-model.md §2–§3](data-model.md)
+- [x] T008 [P] Crear `app/Models/ProjectCharter.php` (conexión `mongodb`, tabla `project_charters`, casts de `ProjectCharter.status`, `ProjectCharter.preliminary_start_date`, `ProjectCharter.preliminary_end_date`, `ProjectCharter.approved_at`; `ProjectCharter.decisions` como array nativo sin cast `array`; relación `project()`) y `database/factories/ProjectCharterFactory.php` con estados `draft()`, `ready()`, `approved()` usando `function () {}` según [data-model.md §2](data-model.md)
+- [x] T009 [P] Crear `app/Models/Stakeholder.php` (casts de `Stakeholder.power` y `Stakeholder.interest` a `InfluenceLevel`, accesor `quadrant()`, relación `project()`) y `database/factories/StakeholderFactory.php` según [data-model.md §3](data-model.md)
+- [x] T010 Ampliar `app/Models/Project.php` con `Project.planned_end_date` (fillable, cast `date`) y relaciones `charter()` (hasOne) y `stakeholders()` (hasMany) según [data-model.md §4](data-model.md)
+- [x] T011 Registrar `project_charters` y `stakeholders` en `tests/Concerns/RefreshesMongoDatabase.php`
+- [x] T012 Añadir `editCharter` y `recordSponsorDecision` a `app/Policies/ProjectPolicy.php` (hace pasar T003)
+- [x] T013 Crear `app/Contracts/PhaseSnapshotContributor.php` y declarar la etiqueta `phase.snapshot_contributors` en `app/Providers/AppServiceProvider.php` (la inyección en el constructor se hace en T014)
+- [x] T014 Ampliar `app/Services/PhaseEngineService.php`: constructor que recibe los contribuyentes etiquetados en T013, constante `MANAGED_TEMPLATE_CODES`, `syncManagedDeliverable()`, extracción del método privado que escribe `deliverable_states` (compartido con `toggleDeliverable`), rechazo de códigos gestionados en `toggleDeliverable`, `artifacts` de los contribuyentes en `approveTransition` y `hasPendingTransition` público (hace pasar T004)
+- [x] T015 Crear `app/Services/InitiationDeliverableSync.php` con `recalculate(Project, ?User, string $source, ?string $ip)` según [contracts/services-and-audit.md §2](contracts/services-and-audit.md) (hace pasar T005)
+- [x] T016 Añadir al `match` de `bootstrap/app.php`, antes de `proyectos*`, `proyectos/*/acta*` → `project_charter` y `proyectos/*/interesados*` → `stakeholder`
 
 **Checkpoint**: Pint, Larastan y Pest en verde; la suite previa de la `003` sigue pasando. Commit `feat(004): base de modelos, permisos y entregables gestionados por el motor de fases`.
 
