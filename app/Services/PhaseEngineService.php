@@ -28,6 +28,11 @@ final class PhaseEngineService
         'ini-acta-constitucion',
         'ini-registro-interesados',
         'ini-aprobacion-sponsor',
+        'pla-enfoque-desarrollo',
+        'pla-alcance-edt-backlog',
+        'pla-cronograma-presupuesto',
+        'pla-raci-riesgos-comunicaciones',
+        'pla-criterios-calidad',
     ];
 
     /**

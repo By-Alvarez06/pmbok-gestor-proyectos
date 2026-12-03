@@ -116,3 +116,26 @@ it('permite registrar la decisión del sponsor solo al Superadmin activo sobre p
         ->and($policy->recordSponsorDecision($superadmin, $planning))->toBeFalse()
         ->and($policy->recordSponsorDecision($superadmin, $archived))->toBeFalse();
 });
+
+it('permite editar el plan solo al gerente asignado de un proyecto activo en Planificación', function (): void {
+    $manager = User::factory()->administrador()->create();
+    $other = User::factory()->administrador()->create();
+    $superadmin = User::factory()->superadmin()->create();
+    $planning = Project::factory()->inPhase(ProjectPhase::Planificacion)->create(['manager_id' => (string) $manager->getKey()]);
+    $initiation = Project::factory()->create(['manager_id' => (string) $manager->getKey()]);
+    $policy = new ProjectPolicy;
+
+    expect($policy->editPlan($manager, $planning))->toBeTrue()
+        ->and($policy->editPlan($manager, $initiation))->toBeFalse()
+        ->and($policy->editPlan($other, $planning))->toBeFalse()
+        ->and($policy->editPlan($superadmin, $planning))->toBeFalse()
+        ->and($policy->editPlan($manager, Project::factory()->archived()->create(['manager_id' => (string) $manager->getKey()])))->toBeFalse();
+});
+
+it('limita el CMI del portafolio al Superadmin activo', function (): void {
+    $policy = new ProjectPolicy;
+
+    expect($policy->viewPortfolioCmi(User::factory()->superadmin()->create()))->toBeTrue()
+        ->and($policy->viewPortfolioCmi(User::factory()->superadmin()->inactive()->create()))->toBeFalse()
+        ->and($policy->viewPortfolioCmi(User::factory()->administrador()->create()))->toBeFalse();
+});

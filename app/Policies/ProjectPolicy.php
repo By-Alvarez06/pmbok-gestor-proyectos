@@ -57,6 +57,12 @@ final class ProjectPolicy
             && $project->current_phase === ProjectPhase::Inicio;
     }
 
+    public function editPlan(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project)
+            && $project->current_phase === ProjectPhase::Planificacion;
+    }
+
     public function recordSponsorDecision(User $actor, Project $project): bool
     {
         return $actor->isActive()

@@ -18,6 +18,8 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshesMongoDatabase::class);
 
+const INITIATION_CODES = ['ini-acta-constitucion', 'ini-registro-interesados', 'ini-aprobacion-sponsor'];
+
 /**
  * @return array<string, bool>
  */
@@ -27,7 +29,7 @@ function initiationStates(Project $project): array
     $states = $project->deliverableStates();
     $result = [];
 
-    foreach (PhaseEngineService::MANAGED_TEMPLATE_CODES as $code) {
+    foreach (INITIATION_CODES as $code) {
         $id = (string) PhaseDeliverableTemplate::query()->where('code', $code)->firstOrFail()->getKey();
         $result[$code] = (bool) ($states[$id]['completed'] ?? false);
     }
@@ -79,7 +81,7 @@ it('completa los tres con acta aprobada y es idempotente', function (): void {
 
 it('descarta marcas manuales previas que no respaldan los artefactos reales', function (): void {
     $states = [];
-    foreach (PhaseEngineService::MANAGED_TEMPLATE_CODES as $code) {
+    foreach (INITIATION_CODES as $code) {
         $id = (string) PhaseDeliverableTemplate::query()->where('code', $code)->firstOrFail()->getKey();
         $states[$id] = ['completed' => true, 'evidence_note' => 'Marcado a mano en la 003'];
     }
