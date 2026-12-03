@@ -120,12 +120,13 @@ class ProjectPlan extends Model
         $count = fn (PlanSection $section): int => count($this->items($section));
         $rationale = is_string($this->approach_rationale) && trim($this->approach_rationale) !== '';
         $approach = $this->getAttribute('approach');
-        $approachDone = $approach instanceof DevelopmentApproach && $rationale;
+        $approachLabel = $approach instanceof DevelopmentApproach ? $approach->label() : null;
+        $approachDone = $approachLabel !== null && $rationale;
 
         return [
             'pla-enfoque-desarrollo' => [
                 'done' => $approachDone,
-                'note' => $approachDone ? 'Enfoque '.($approach instanceof DevelopmentApproach ? $approach->label() : '').' definido y justificado.' : 'Falta elegir el enfoque y su justificación.',
+                'note' => $approachDone ? 'Enfoque '.$approachLabel.' definido y justificado.' : 'Falta elegir el enfoque y su justificación.',
             ],
             'pla-alcance-edt-backlog' => [
                 'done' => $count(PlanSection::Alcance) >= 1,
