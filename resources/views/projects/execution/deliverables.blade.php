@@ -70,7 +70,7 @@
                             @else
                                 <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-800">
                                     @foreach ($deliverable->acceptance_criteria as $criterion)
-                                        <li>{{ $criterion['criterion'] }} — <span class="font-medium">Aceptación:</span> {{ $criterion['acceptance_criteria'] }}</li>
+                                        <li>{{ $criterion['criterion'] ?? '—' }} — <span class="font-medium">Aceptación:</span> {{ $criterion['acceptance_criteria'] ?? '—' }}</li>
                                     @endforeach
                                 </ul>
                             @endif
@@ -173,9 +173,9 @@
                         <tbody class="divide-y divide-slate-200">
                             @foreach ($unmatchedCriteria as $criterion)
                                 <tr>
-                                    <td class="px-4 py-3 align-top">{{ $criterion['deliverable'] }}</td>
-                                    <td class="px-4 py-3 align-top">{{ $criterion['criterion'] }}</td>
-                                    <td class="px-4 py-3 align-top">{{ $criterion['acceptance_criteria'] }}</td>
+                                    <td class="px-4 py-3 align-top">{{ $criterion['deliverable'] ?? '—' }}</td>
+                                    <td class="px-4 py-3 align-top">{{ $criterion['criterion'] ?? '—' }}</td>
+                                    <td class="px-4 py-3 align-top">{{ $criterion['acceptance_criteria'] ?? '—' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

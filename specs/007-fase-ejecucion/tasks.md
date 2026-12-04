@@ -34,6 +34,6 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T019 `ExecutionSnapshot` etiquetado en `AppServiceProvider`; migración `000014` que recalcula proyectos en `Ejecución`; enlaces en la ficha del proyecto y el menú
 
 ## Polish
-- [ ] T020 Documentación (`CLAUDE.md`, `README.md`), Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador
+- [x] T020 Documentación (`CLAUDE.md`, `README.md`), Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador
 
 Commits sugeridos: `feat(007): base de ejecución...`, `feat(007): tareas y Kanban`, `feat(007): horas, costos y métricas`, `feat(007): aceptación de entregables`, `feat(007): incidentes`, `feat(007): congelación y migración`, `docs(007): ...`.

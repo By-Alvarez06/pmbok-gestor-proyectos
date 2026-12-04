@@ -112,3 +112,18 @@ it('no opera con entregables de otro proyecto y deniega escribir fuera de fase',
     $own = ProjectDeliverable::factory()->create(['project_id' => (string) $planning->getKey()]);
     $this->actingAs($this->manager)->patch('/proyectos/'.$planning->getKey().'/ejecucion/entregables/'.$own->getKey().'/presentar')->assertForbidden();
 });
+
+it('muestra los entregables aunque un criterio de calidad llegue incompleto', function (): void {
+    (new PhaseDeliverableTemplateSeeder)->run();
+    $manager = User::factory()->administrador()->create();
+    $project = Project::factory()->inPhase(ProjectPhase::Ejecucion)->create([
+        'manager_id' => (string) $manager->getKey(),
+        'closed_phase_snapshots' => ['planificacion' => ['artifacts' => [
+            'baseline' => ['scope' => [['id' => 'sc1', 'code' => '1.1', 'name' => 'Portal web']], 'schedule' => [], 'cost' => ['items' => [], 'total' => 0.0]],
+            'plan' => ['quality' => [['deliverable' => 'Portal web', 'criterion' => 'Carga rápida'], ['criterion' => 'Sin entregable']]],
+        ]]],
+    ]);
+
+    $this->actingAs($manager)->get('/proyectos/'.$project->getKey().'/ejecucion/entregables')
+        ->assertOk()->assertSee('Carga rápida')->assertSee('Sin entregable');
+});
