@@ -10,6 +10,8 @@ Todas las rutas están bajo `auth` + `active.user`, prefijo `/proyectos/{project
 | POST | `/seguimiento/cambios` | `control.changes.store` | Crea solicitud en `borrador` |
 | GET | `/seguimiento/cambios/{change}` | `control.changes.show` | Detalle, cambios propuestos, decisión |
 | PUT | `/seguimiento/cambios/{change}` | `control.changes.update` | Edita (solo `borrador`) |
+| POST | `/seguimiento/cambios/{change}/items` | `control.changes.items.store` | Agrega un cambio propuesto estructurado (`op`, `item_id` y campos según el tipo; solo `borrador`) |
+| DELETE | `/seguimiento/cambios/{change}/items/{index}` | `control.changes.items.destroy` | Quita un cambio propuesto (solo `borrador`) |
 | PATCH | `/seguimiento/cambios/{change}/enviar` | `control.changes.submit` | `borrador → pendiente` (exige impacto y ≥ 1 cambio) |
 | PATCH | `/seguimiento/cambios/{change}/decision` | `control.changes.decide` | Superadmin: `decision` (`aprobada`/`rechazada`), `note`; rechazo exige `note` |
 | DELETE | `/seguimiento/cambios/{change}` | `control.changes.destroy` | Solo `borrador` |

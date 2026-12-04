@@ -19,12 +19,12 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T012 `MeasurementRequest`, `ProjectControlController`, `PerformanceMeasurementController`, rutas, vistas `control/show` + parciales `subnav` y `semaforo`; enlace «Seguimiento» en `initiation-nav` y ficha del proyecto
 
 ## US2 – Solicitudes de cambio y versiones de línea base (P1)
-- [ ] T013 [P] Tests `BaselineVersionServiceTest` (agregar/editar/quitar en alcance, cronograma y costo; versión 2 con la 1 intacta; validaciones: monto negativo, fin < inicio, `depends_on` limpiado, bloqueo de elemento con entregable presentado o aceptado, borrado del entregable en trabajo; versión consecutiva e índice único; dos solicitudes sobre el mismo elemento: la segunda se aplica sobre la versión vigente y falla con mensaje si el elemento ya no existe)
-- [ ] T014 `BaselineVersionService::createFrom`
-- [ ] T015 [P] Tests `ChangeRequestServiceTest` (crear en borrador, editar solo borrador, enviar exige impacto y ≥ 1 cambio, aprobar solo Superadmin, aprobación atómica y sin doble versión, rechazo exige motivo, el gerente no decide, aprobación fallida deja `pendiente`, borrar solo borrador, auditoría)
-- [ ] T016 `ChangeRequestService`; sincronización de `seg-riesgos-cambios-lecciones` (regla 12) en `ControlDeliverableSync`
-- [ ] T017 [P] Tests de integración `ChangeRequestFlowTest` (flujo completo gerente → Superadmin, versión 2 y BAC nuevo en el seguimiento, historial de versiones, solicitudes de otro proyecto ⇒ `404`, solo lectura con solicitud de paso pendiente, un elemento de alcance agregado por una versión nueva aparece en Entregables de la `007`)
-- [ ] T018 `ChangeRequestRequest`, `ChangeDecisionRequest`, `ChangeRequestController`, `BaselineVersionController`, rutas y vistas `control/changes`, `control/change`, `control/baselines`
+- [x] T013 [P] Tests `BaselineVersionServiceTest` (agregar/editar/quitar en alcance, cronograma y costo; versión 2 con la 1 intacta; validaciones: monto negativo, fin < inicio, `depends_on` limpiado, bloqueo de elemento con entregable presentado o aceptado, borrado del entregable en trabajo; versión consecutiva e índice único; dos solicitudes sobre el mismo elemento: la segunda se aplica sobre la versión vigente y falla con mensaje si el elemento ya no existe)
+- [x] T014 `BaselineVersionService::createFrom`
+- [x] T015 [P] Tests `ChangeRequestServiceTest` (crear en borrador, editar solo borrador, enviar exige impacto y ≥ 1 cambio, aprobar solo Superadmin, aprobación atómica y sin doble versión, rechazo exige motivo, el gerente no decide, aprobación fallida deja `pendiente`, borrar solo borrador, auditoría)
+- [x] T016 `ChangeRequestService`; sincronización de `seg-riesgos-cambios-lecciones` (regla 12) en `ControlDeliverableSync`
+- [x] T017 [P] Tests de integración `ChangeRequestFlowTest` (flujo completo gerente → Superadmin, versión 2 y BAC nuevo en el seguimiento, historial de versiones, solicitudes de otro proyecto ⇒ `404`, solo lectura con solicitud de paso pendiente, un elemento de alcance agregado por una versión nueva aparece en Entregables de la `007`)
+- [x] T018 `ChangeRequestRequest`, `ChangeDecisionRequest`, `ChangeRequestController`, `BaselineVersionController`, rutas y vistas `control/changes`, `control/change`, `control/baselines`
 
 ## US3 – Seguimiento de riesgos (P2)
 - [ ] T019 [P] Tests `RiskTrackingServiceTest` (materialización idempotente desde `plan.risks`, riesgo nuevo, cambio de estado con historial, vínculo a incidente o solicitud, borrar solo nuevos, auditoría)
