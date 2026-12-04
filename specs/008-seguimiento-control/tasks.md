@@ -31,8 +31,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T020 `RiskTrackingService`, `RiskTrackingRequest`, `RiskStatusRequest`, `RiskTrackingController`, rutas y vista `control/risks`; llamada a `ControlDeliverableSync` tras cada escritura; pruebas de integración
 
 ## US4 – Lecciones aprendidas (P2)
-- [ ] T021 [P] Tests `LessonLearnedServiceTest` (crear en `Ejecución` y `Seguimiento y control`, filtro por categoría, editar, borrar, bloqueos, auditoría)
-- [ ] T022 `LessonLearnedService`, `LessonRequest`, `LessonLearnedController`, rutas y vista `control/lessons`; llamada a `ControlDeliverableSync` tras cada escritura (regla 12 del plan); pruebas de integración
+- [x] T021 [P] Tests `LessonLearnedServiceTest` (crear en `Ejecución` y `Seguimiento y control`, filtro por categoría, editar, borrar, bloqueos, auditoría)
+- [x] T022 `LessonLearnedService`, `LessonRequest`, `LessonLearnedController`, rutas y vista `control/lessons`; llamada a `ControlDeliverableSync` tras cada escritura (regla 12 del plan); pruebas de integración
 
 ## Congelación y migración
 - [ ] T023 [P] Tests `ControlSnapshotTest`, `ControlPhaseWorkflowTest` (de `Seguimiento y control` a `Cierre` con datos reales, solo lectura tras archivar y con solicitud pendiente) y `ControlMigrationTest`

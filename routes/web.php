@@ -13,6 +13,7 @@ use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\LessonLearnedController;
 use App\Http\Controllers\PerformanceMeasurementController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
@@ -103,6 +104,10 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::post('/{project}/seguimiento/riesgos', [RiskTrackingController::class, 'store'])->name('control.risks.store');
         Route::patch('/{project}/seguimiento/riesgos/{tracking}/estado', [RiskTrackingController::class, 'status'])->name('control.risks.status');
         Route::delete('/{project}/seguimiento/riesgos/{tracking}', [RiskTrackingController::class, 'destroy'])->name('control.risks.destroy');
+        Route::get('/{project}/seguimiento/lecciones', [LessonLearnedController::class, 'index'])->name('control.lessons.index');
+        Route::post('/{project}/seguimiento/lecciones', [LessonLearnedController::class, 'store'])->name('control.lessons.store');
+        Route::put('/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'update'])->name('control.lessons.update');
+        Route::delete('/{project}/seguimiento/lecciones/{lesson}', [LessonLearnedController::class, 'destroy'])->name('control.lessons.destroy');
         Route::get('/{project}/seguimiento/lineas-base', [BaselineVersionController::class, 'index'])->name('control.baselines.index');
         Route::get('/{project}/seguimiento/lineas-base/{number}', [BaselineVersionController::class, 'show'])->whereNumber('number')->name('control.baselines.show');
         Route::get('/{project}/ejecucion/entregables', [ProjectDeliverableController::class, 'index'])->name('execution.deliverables.index');
