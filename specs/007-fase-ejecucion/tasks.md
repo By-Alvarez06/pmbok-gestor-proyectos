@@ -26,8 +26,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T015 `AcceptanceDecisionRequest`, `ProjectDeliverableController`, vista `execution/deliverables`
 
 ## US3 – Incidentes (P2)
-- [ ] T016 [P] Tests `IncidentServiceTest` (resolver exige texto, reabrir con historial, crítico abierto bloquea el entregable)
-- [ ] T017 `IncidentService`, requests, `IncidentController`, vista `execution/incidents`
+- [x] T016 [P] Tests `IncidentServiceTest` (resolver exige texto, reabrir con historial, crítico abierto bloquea el entregable)
+- [x] T017 `IncidentService`, requests, `IncidentController`, vista `execution/incidents`
 
 ## Congelación y migración
 - [ ] T018 [P] Tests `ExecutionSnapshot`, `ExecutionPhaseWorkflowTest` (solo lectura tras archivar y con solicitud pendiente) y `ExecutionMigrationTest`
