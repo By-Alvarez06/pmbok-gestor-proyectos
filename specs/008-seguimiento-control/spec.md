@@ -33,7 +33,7 @@ Como gerente asignado de un proyecto en `Seguimiento y control`, quiero ver el v
 3. **Given** el avance real de las tareas (`ExecutionMetricsService`), **Then** EV = BAC × avance ponderado a la fecha de corte y AC es el costo real acumulado a esa fecha.
 4. **Given** PV, EV y AC, **Then** se muestran CV = EV − AC, SV = EV − PV, CPI = EV / AC, SPI = EV / PV, EAC = BAC / CPI, ETC = EAC − AC y VAC = BAC − EAC.
 5. **Given** AC o PV iguales a cero, **Then** los índices que dividen entre ellos se muestran como «No calculable» sin error.
-6. **Given** los índices, **Then** CPI y SPI muestran un semáforo (verde / amarillo / rojo) con el valor, el umbral y una explicación en texto, no solo color.
+6. **Given** los índices, **Then** CPI y SPI muestran un semáforo (verde / ámbar / rojo) con el valor, el umbral y una explicación en texto, no solo color.
 7. **Given** el cálculo, **Then** el entregable `seg-valor-ganado-semaforos` se completa cuando el gerente registra al menos una medición.
 
 ---
@@ -53,7 +53,7 @@ Como gerente, quiero tramitar cualquier cambio de alcance, cronograma o costo co
 3. **Given** una solicitud `pendiente`, **When** el aprobador la aprueba o la rechaza, **Then** se registra decisión, autor, fecha y nota; el rechazo exige motivo.
 4. **Given** una solicitud aprobada, **Then** se crea una nueva versión de la línea base que aplica el cambio propuesto y las versiones anteriores permanecen intactas y consultables.
 5. **Given** versiones de la línea base, **Then** `BaselineService::current` devuelve la versión vigente y el sistema ofrece el historial de versiones con su solicitud de origen.
-6. **Given** una solicitud pendiente, **Then** el proyecto no puede cerrarse (insumo para la `009`).
+6. **Given** una solicitud pendiente, **Then** el entregable `seg-riesgos-cambios-lecciones` no se completa, de modo que no puede solicitarse el paso a `Cierre`; la comprobación definitiva al aprobar el cierre la hace la `009`.
 
 ---
 
@@ -89,7 +89,7 @@ Como gerente, quiero registrar lecciones aprendidas a medida que surgen, para co
 ### Edge Cases
 
 - Proyecto sin línea base (llegó sin instantánea): el seguimiento muestra un aviso y no calcula métricas.
-- Sin tareas o sin avance: EV = 0 y SPI = 0, con aviso de que no hay avance registrado.
+- Sin tareas o sin avance: EV = 0, SPI = 0, CPI = 0 y EAC/ETC/VAC «No calculable», con aviso de que no hay avance registrado.
 - BAC = 0: los índices se muestran «No calculable».
 - Fecha de corte anterior al inicio del cronograma: PV = 0; posterior al fin: PV = BAC.
 - Dos solicitudes pendientes sobre el mismo elemento: se permiten; al aprobar la segunda se aplica sobre la versión vigente en ese momento y el análisis de impacto debe revisarse.
@@ -111,9 +111,9 @@ Como gerente, quiero registrar lecciones aprendidas a medida que surgen, para co
 - **FR-010**: Los entregables `seg-valor-ganado-semaforos` y `seg-riesgos-cambios-lecciones` DEBEN sincronizarse con los datos reales y NO DEBEN poder marcarse a mano.
 - **FR-011**: Al aprobarse el paso a `Cierre`, el sistema DEBE congelar en la instantánea de `Seguimiento y control` la última medición, las versiones de línea base, las solicitudes de cambio, el estado de los riesgos y las lecciones.
 - **FR-012**: Solo el gerente asignado DEBE poder escribir; el gerente y el Superadmin DEBEN poder consultar; todo acceso no autorizado DEBE denegarse y auditarse.
-- **FR-013**: Fuera de la fase `Seguimiento y control`, con proyecto archivado o con solicitud de paso pendiente, el módulo DEBE ser de solo lectura.
+- **FR-013**: Fuera de la fase `Seguimiento y control`, con proyecto archivado o con solicitud de paso pendiente, el módulo DEBE ser de solo lectura, salvo las lecciones aprendidas, que también se pueden registrar en `Ejecución`.
 - **FR-014**: Toda alta, modificación, decisión y borrado DEBE auditarse con valores anterior y nuevo.
-- **FR-015**: La interfaz DEBE estar en español, ser responsive y cumplir WCAG 2.2 AA (un `<h1>`, etiquetas, errores en línea con foco, tablas con `<caption>`, estados en texto además de color, confirmaciones con `<dialog>` nativo).
+- **FR-015**: La interfaz DEBE estar en español, ser responsive y cumplir WCAG 2.2 AA (un `<h1>`, etiquetas, errores en línea, tablas con `<caption>`, estados en texto además de color, confirmaciones con `<dialog>` nativo). La gestión de foco tras un error de validación es transversal a todo el proyecto y se aborda en la `012`.
 
 ### Key Entities
 

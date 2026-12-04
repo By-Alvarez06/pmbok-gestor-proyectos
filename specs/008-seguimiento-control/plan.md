@@ -25,7 +25,7 @@ PHP 8.4 / Laravel 13, `mongodb/laravel-mongodb:^5.12`, Blade + Tailwind v4, Pest
 ## Decisiones de diseño
 
 1. **Ventana de escritura**: `editControl` permite solo `Seguimiento y control`; las lecciones usan `editExecution` (`Ejecución` y `Seguimiento y control`) porque la spec las admite en ambas fases. Todo lo demás es de solo lectura fuera de `Seguimiento y control`, con el proyecto archivado o con solicitud de paso pendiente (`ControlGuard`, misma regla que `ExecutionGuard` pero solo para esa fase).
-2. **Línea base versionada**: `BaselineService::current` devuelve la versión de mayor número de `baseline_versions` o, si no hay, la instantánea de `Planificación` (v1). Añade `versions()` (v1 + posteriores) y `version($n)`. Los consumidores de la `007` (`DeliverableAcceptanceService`, `BaselineService::quality`) no cambian: leen siempre la vigente.
+2. **Línea base versionada**: `BaselineService::current` devuelve la versión de mayor número de `baseline_versions` o, si no hay, la instantánea de `Planificación` (v1, con `version = 1` añadido a la lectura). Añade `versions()` (v1 + posteriores) y `version($n)`. Los consumidores de la `007` (`DeliverableAcceptanceService`, `BaselineService::quality`) no cambian: leen siempre la vigente.
 3. **PV**: BAC × Σ(dᵢ × fᵢ) / Σ dᵢ, con dᵢ = duración de la actividad en días (fin − inicio + 1; hito = 1) y fᵢ = fracción transcurrida a la fecha de corte, limitada a 0–1. Es coherente con la ponderación de EV de la `007`.
 4. **EV y AC**: EV = BAC × `weightedProgressAt(corte)`; AC = `actualCostTo(corte)`. No se recalcula nada en `EarnedValueService`.
 5. **Índices**: CPI = EV/AC, SPI = EV/PV; con divisor 0 devuelven `null` («No calculable»). EAC = BAC/CPI (si CPI es `null` o 0, `null`), ETC = EAC − AC, VAC = BAC − EAC.
@@ -36,7 +36,8 @@ PHP 8.4 / Laravel 13, `mongodb/laravel-mongodb:^5.12`, Blade + Tailwind v4, Pest
 10. **Validación de versión**: montos ≥ 0, `fin ≥ inicio`, nombres obligatorios, `depends_on` sin referencias a actividades eliminadas (se limpian) y no se elimina un elemento de alcance con entregable presentado o aceptado; si el entregable está «En trabajo» se elimina junto con el elemento (auditado).
 11. **Riesgos**: `risk_trackings` se materializa de forma idempotente desde `plan.risks` de la línea base (índice único `project_id + risk_id`) y admite riesgos nuevos (`source = nuevo`) con sus propios campos. Estados `identificado`, `vigilado`, `mitigado`, `materializado`, `cerrado`; historial embebido; vínculo opcional a incidente o solicitud de cambio.
 12. **Entregable `seg-riesgos-cambios-lecciones`**: completo cuando hay ≥ 1 lección, ≥ 1 solicitud resuelta o ≥ 1 riesgo con seguimiento, y ninguna solicitud `pendiente`.
-13. **Fuera de alcance**: panel PMO de solicitudes pendientes, exportaciones y edición de umbrales (`010`), enforcement del cierre con solicitudes pendientes (`009`).
+13. **Cierre**: la regla 12 ya impide solicitar el paso a `Cierre` con solicitudes pendientes (ambos entregables `seg-*` son obligatorios); la `009` añadirá la comprobación al aprobar el cierre.
+14. **Fuera de alcance**: panel PMO de solicitudes pendientes, exportaciones y edición de umbrales (`010`), y gestión de foco tras errores de validación (`012`).
 
 ## Entregables gestionados (se añaden a `MANAGED_TEMPLATE_CODES`)
 
