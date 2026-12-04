@@ -36,6 +36,8 @@ final class PhaseEngineService
         'eje-seguimiento-tareas',
         'eje-horas-costos-reales',
         'eje-incidentes-aceptacion',
+        'seg-valor-ganado-semaforos',
+        'seg-riesgos-cambios-lecciones',
     ];
 
     /**

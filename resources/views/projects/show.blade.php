@@ -189,11 +189,11 @@
                                 @endif
 
                                 @if (\App\Services\PhaseEngineService::isManaged($template))
-                                    @php($managedRoute = match (true) { str_starts_with($template->code, 'pla-') => 'projects.plan.show', str_starts_with($template->code, 'eje-') => 'projects.execution.show', $template->code === 'ini-registro-interesados' => 'projects.stakeholders.index', default => 'projects.charter.show' })
+                                    @php($managedRoute = match (true) { str_starts_with($template->code, 'pla-') => 'projects.plan.show', str_starts_with($template->code, 'eje-') => 'projects.execution.show', str_starts_with($template->code, 'seg-') => 'projects.control.show', $template->code === 'ini-registro-interesados' => 'projects.stakeholders.index', default => 'projects.charter.show' })
                                     <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-700">
                                         Se actualiza automáticamente.
                                         <a href="{{ route($managedRoute, $project) }}" class="font-semibold text-blue-900 underline underline-offset-2">
-                                            {{ match ($managedRoute) { 'projects.plan.show' => 'Ir al plan del proyecto', 'projects.execution.show' => 'Ir a la ejecución', 'projects.stakeholders.index' => 'Ir a interesados', default => 'Ir al acta de constitución' } }}
+                                            {{ match ($managedRoute) { 'projects.plan.show' => 'Ir al plan del proyecto', 'projects.execution.show' => 'Ir a la ejecución', 'projects.control.show' => 'Ir al seguimiento y control', 'projects.stakeholders.index' => 'Ir a interesados', default => 'Ir al acta de constitución' } }}
                                         </a>
                                     </p>
                                 @elseif ($canManage && $readiness->pendingTransition === null)
@@ -391,6 +391,23 @@
                                     {{ number_format((float) ($snap['artifacts']['work']['hours_total'] ?? 0), 2) }} h ·
                                     costo real $ {{ number_format((float) ($snap['artifacts']['work']['cost_total'] ?? 0), 2) }} ·
                                     incidentes abiertos {{ $snap['artifacts']['incidents']['open'] ?? 0 }}
+                                </p>
+                            @endif
+                            @if (isset($snap['artifacts']['baseline_versions']) && is_array($snap['artifacts']['baseline_versions']))
+                                @php($control = $snap['artifacts'])
+                                <p class="text-xs text-slate-800">
+                                    <span class="font-semibold">Resumen de seguimiento y control:</span>
+                                    @if (! empty($control['measurement']))
+                                        última medición al {{ $control['measurement']['cutoff_date'] }}
+                                        (CPI {{ $control['measurement']['cpi'] !== null ? number_format((float) $control['measurement']['cpi'], 2) : 'no calculable' }},
+                                        SPI {{ $control['measurement']['spi'] !== null ? number_format((float) $control['measurement']['spi'], 2) : 'no calculable' }}) ·
+                                    @else
+                                        sin mediciones guardadas ·
+                                    @endif
+                                    {{ count($control['baseline_versions']) }} versiones de línea base ·
+                                    {{ count($control['change_requests'] ?? []) }} solicitudes de cambio ·
+                                    {{ count($control['risks'] ?? []) }} riesgos ·
+                                    {{ count($control['lessons'] ?? []) }} lecciones
                                 </p>
                             @endif
                             @if (! empty($snap['deliverables']) && is_array($snap['deliverables']))

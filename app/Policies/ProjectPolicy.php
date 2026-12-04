@@ -69,6 +69,20 @@ final class ProjectPolicy
             && in_array($project->current_phase, [ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl], true);
     }
 
+    public function editControl(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project)
+            && $project->current_phase === ProjectPhase::SeguimientoControl;
+    }
+
+    public function decideChange(User $actor, Project $project): bool
+    {
+        return $actor->isActive()
+            && $actor->isSuperadmin()
+            && $project->isActive()
+            && $project->current_phase === ProjectPhase::SeguimientoControl;
+    }
+
     public function recordSponsorDecision(User $actor, Project $project): bool
     {
         return $actor->isActive()
