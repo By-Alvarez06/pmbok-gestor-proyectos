@@ -383,6 +383,16 @@
                                     costo $ {{ number_format((float) ($snap['artifacts']['baseline']['cost']['total'] ?? 0), 2) }}
                                 </p>
                             @endif
+                            @if (! empty($snap['artifacts']['tasks']) && is_array($snap['artifacts']['tasks']))
+                                <p class="text-xs text-slate-800">
+                                    <span class="font-semibold">Resumen de ejecución:</span>
+                                    {{ $snap['artifacts']['tasks']['total'] ?? 0 }} tareas ·
+                                    avance ponderado {{ number_format((float) ($snap['artifacts']['tasks']['progress_weighted'] ?? 0), 1) }} % ·
+                                    {{ number_format((float) ($snap['artifacts']['work']['hours_total'] ?? 0), 2) }} h ·
+                                    costo real $ {{ number_format((float) ($snap['artifacts']['work']['cost_total'] ?? 0), 2) }} ·
+                                    incidentes abiertos {{ $snap['artifacts']['incidents']['open'] ?? 0 }}
+                                </p>
+                            @endif
                             @if (! empty($snap['deliverables']) && is_array($snap['deliverables']))
                                 <ul class="list-disc space-y-1 pl-5 text-xs text-slate-800">
                                     @foreach ($snap['deliverables'] as $snapDeliverable)

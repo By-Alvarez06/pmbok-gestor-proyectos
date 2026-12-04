@@ -30,8 +30,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T017 `IncidentService`, requests, `IncidentController`, vista `execution/incidents`
 
 ## Congelación y migración
-- [ ] T018 [P] Tests `ExecutionSnapshot`, `ExecutionPhaseWorkflowTest` (solo lectura tras archivar y con solicitud pendiente) y `ExecutionMigrationTest`
-- [ ] T019 `ExecutionSnapshot` etiquetado en `AppServiceProvider`; migración `000014` que recalcula proyectos en `Ejecución`; enlaces en la ficha del proyecto y el menú
+- [x] T018 [P] Tests `ExecutionSnapshot`, `ExecutionPhaseWorkflowTest` (solo lectura tras archivar y con solicitud pendiente) y `ExecutionMigrationTest`
+- [x] T019 `ExecutionSnapshot` etiquetado en `AppServiceProvider`; migración `000014` que recalcula proyectos en `Ejecución`; enlaces en la ficha del proyecto y el menú
 
 ## Polish
 - [ ] T020 Documentación (`CLAUDE.md`, `README.md`), Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador

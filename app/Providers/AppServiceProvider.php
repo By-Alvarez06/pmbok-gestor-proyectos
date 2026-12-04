@@ -12,6 +12,7 @@ use App\Policies\AuditLogPolicy;
 use App\Policies\PhaseDeliverableTemplatePolicy;
 use App\Policies\ProjectPolicy;
 use App\Policies\UserPolicy;
+use App\Services\ExecutionSnapshot;
 use App\Services\InitiationSnapshot;
 use App\Services\PhaseEngineService;
 use App\Services\PlanningSnapshot;
@@ -27,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->tag([InitiationSnapshot::class, PlanningSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
+        $this->app->tag([InitiationSnapshot::class, PlanningSnapshot::class, ExecutionSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
 
         $this->app->when(PhaseEngineService::class)
             ->needs('$snapshotContributors')
