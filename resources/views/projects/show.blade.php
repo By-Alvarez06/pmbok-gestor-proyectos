@@ -393,6 +393,23 @@
                                     incidentes abiertos {{ $snap['artifacts']['incidents']['open'] ?? 0 }}
                                 </p>
                             @endif
+                            @if (isset($snap['artifacts']['baseline_versions']) && is_array($snap['artifacts']['baseline_versions']))
+                                @php($control = $snap['artifacts'])
+                                <p class="text-xs text-slate-800">
+                                    <span class="font-semibold">Resumen de seguimiento y control:</span>
+                                    @if (! empty($control['measurement']))
+                                        última medición al {{ $control['measurement']['cutoff_date'] }}
+                                        (CPI {{ $control['measurement']['cpi'] !== null ? number_format((float) $control['measurement']['cpi'], 2) : 'no calculable' }},
+                                        SPI {{ $control['measurement']['spi'] !== null ? number_format((float) $control['measurement']['spi'], 2) : 'no calculable' }}) ·
+                                    @else
+                                        sin mediciones guardadas ·
+                                    @endif
+                                    {{ count($control['baseline_versions']) }} versiones de línea base ·
+                                    {{ count($control['change_requests'] ?? []) }} solicitudes de cambio ·
+                                    {{ count($control['risks'] ?? []) }} riesgos ·
+                                    {{ count($control['lessons'] ?? []) }} lecciones
+                                </p>
+                            @endif
                             @if (! empty($snap['deliverables']) && is_array($snap['deliverables']))
                                 <ul class="list-disc space-y-1 pl-5 text-xs text-slate-800">
                                     @foreach ($snap['deliverables'] as $snapDeliverable)

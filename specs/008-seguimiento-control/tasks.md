@@ -35,8 +35,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T022 `LessonLearnedService`, `LessonRequest`, `LessonLearnedController`, rutas y vista `control/lessons`; llamada a `ControlDeliverableSync` tras cada escritura (regla 12 del plan); pruebas de integración
 
 ## Congelación y migración
-- [ ] T023 [P] Tests `ControlSnapshotTest`, `ControlPhaseWorkflowTest` (de `Seguimiento y control` a `Cierre` con datos reales, solo lectura tras archivar y con solicitud pendiente) y `ControlMigrationTest`
-- [ ] T024 `ControlSnapshot` etiquetado en `AppServiceProvider`; migración `000016` que recalcula proyectos en `Seguimiento y control`; resumen de control en la ficha del proyecto
+- [x] T023 [P] Tests `ControlSnapshotTest`, `ControlPhaseWorkflowTest` (de `Seguimiento y control` a `Cierre` con datos reales, solo lectura tras archivar y con solicitud pendiente) y `ControlMigrationTest`
+- [x] T024 `ControlSnapshot` etiquetado en `AppServiceProvider`; migración `000016` que recalcula proyectos en `Seguimiento y control`; resumen de control en la ficha del proyecto
 
 ## Polish
 - [ ] T025 Documentación (`CLAUDE.md`, `README.md`), `npm run build`, Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador (las cinco pantallas)
