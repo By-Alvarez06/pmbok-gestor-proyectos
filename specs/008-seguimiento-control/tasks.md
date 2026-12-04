@@ -27,8 +27,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T018 `ChangeRequestRequest`, `ChangeDecisionRequest`, `ChangeRequestController`, `BaselineVersionController`, rutas y vistas `control/changes`, `control/change`, `control/baselines`
 
 ## US3 – Seguimiento de riesgos (P2)
-- [ ] T019 [P] Tests `RiskTrackingServiceTest` (materialización idempotente desde `plan.risks`, riesgo nuevo, cambio de estado con historial, vínculo a incidente o solicitud, borrar solo nuevos, auditoría)
-- [ ] T020 `RiskTrackingService`, `RiskTrackingRequest`, `RiskStatusRequest`, `RiskTrackingController`, rutas y vista `control/risks`; llamada a `ControlDeliverableSync` tras cada escritura; pruebas de integración
+- [x] T019 [P] Tests `RiskTrackingServiceTest` (materialización idempotente desde `plan.risks`, riesgo nuevo, cambio de estado con historial, vínculo a incidente o solicitud, borrar solo nuevos, auditoría)
+- [x] T020 `RiskTrackingService`, `RiskTrackingRequest`, `RiskStatusRequest`, `RiskTrackingController`, rutas y vista `control/risks`; llamada a `ControlDeliverableSync` tras cada escritura; pruebas de integración
 
 ## US4 – Lecciones aprendidas (P2)
 - [ ] T021 [P] Tests `LessonLearnedServiceTest` (crear en `Ejecución` y `Seguimiento y control`, filtro por categoría, editar, borrar, bloqueos, auditoría)

@@ -22,6 +22,7 @@ use App\Http\Controllers\ProjectExecutionController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectPlanController;
 use App\Http\Controllers\ProjectTaskController;
+use App\Http\Controllers\RiskTrackingController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\WorkEntryController;
@@ -98,6 +99,10 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::delete('/{project}/seguimiento/cambios/{change}/items/{index}', [ChangeRequestController::class, 'removeItem'])->whereNumber('index')->name('control.changes.items.destroy');
         Route::patch('/{project}/seguimiento/cambios/{change}/enviar', [ChangeRequestController::class, 'submit'])->name('control.changes.submit');
         Route::patch('/{project}/seguimiento/cambios/{change}/decision', [ChangeRequestController::class, 'decide'])->name('control.changes.decide');
+        Route::get('/{project}/seguimiento/riesgos', [RiskTrackingController::class, 'index'])->name('control.risks.index');
+        Route::post('/{project}/seguimiento/riesgos', [RiskTrackingController::class, 'store'])->name('control.risks.store');
+        Route::patch('/{project}/seguimiento/riesgos/{tracking}/estado', [RiskTrackingController::class, 'status'])->name('control.risks.status');
+        Route::delete('/{project}/seguimiento/riesgos/{tracking}', [RiskTrackingController::class, 'destroy'])->name('control.risks.destroy');
         Route::get('/{project}/seguimiento/lineas-base', [BaselineVersionController::class, 'index'])->name('control.baselines.index');
         Route::get('/{project}/seguimiento/lineas-base/{number}', [BaselineVersionController::class, 'show'])->whereNumber('number')->name('control.baselines.show');
         Route::get('/{project}/ejecucion/entregables', [ProjectDeliverableController::class, 'index'])->name('execution.deliverables.index');

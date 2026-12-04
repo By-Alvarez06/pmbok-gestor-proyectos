@@ -130,6 +130,20 @@ final class BaselineService
     }
 
     /**
+     * Riesgos del plan congelados al aprobar la Planificación.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function risks(Project $project): array
+    {
+        $snapshot = $project->closedPhaseSnapshots()['planificacion'] ?? null;
+        $plan = is_array($snapshot) && is_array($snapshot['artifacts']['plan'] ?? null) ? $snapshot['artifacts']['plan'] : [];
+        $risks = $plan['risks'] ?? [];
+
+        return is_array($risks) ? array_values(array_filter($risks, 'is_array')) : [];
+    }
+
+    /**
      * Criterios de calidad y aceptación congelados con el resto del plan.
      *
      * @return list<array<string, mixed>>
