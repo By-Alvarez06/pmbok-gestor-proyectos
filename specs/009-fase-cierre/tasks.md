@@ -7,7 +7,7 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [ ] T002 [P] Tests de `ProjectPolicy::editClosure` (solo `Cierre`), `editDeliverables` y `editLessons` (`Ejecución`, `Seguimiento y control` y `Cierre`); gerente asignado, otro gerente, Superadmin y archivado
 - [ ] T003 `ProjectPolicy::editClosure/editDeliverables/editLessons` + rama `project_closure` en `bootstrap/app.php` (`proyectos/*/cierre*`), antes de la rama genérica `proyectos*`
 - [ ] T004 [P] Tests del contrato `PhaseApprovalGuard` en `PhaseEngineService` (barrera de la fase actual en `requestTransition` y `approveTransition`, `DomainException` conserva la solicitud pendiente, sin barreras no cambia nada, constructor con tercer parámetro opcional)
-- [ ] T005 `PhaseApprovalGuard`, `APPROVAL_GUARDS_TAG` en `AppServiceProvider`, inyección en el motor; añadir `cie-aceptacion-informe-final` y `cie-lecciones-aprendidas` a `MANAGED_TEMPLATE_CODES` y adaptar los tests de la `003` y `008` que los marcan a mano
+- [ ] T005 `PhaseApprovalGuard`, `APPROVAL_GUARDS_TAG` en `AppServiceProvider`, inyección en el motor; añadir `cie-aceptacion-informe-final` y `cie-lecciones-aprendidas` a `MANAGED_TEMPLATE_CODES` y adaptar `PhaseEngineServiceTest` (único test que marca a mano `cie-aceptacion-informe-final`)
 - [ ] T006 [P] Tests de `ClosureGuard` (activo, `Cierre`, sin solicitud pendiente) y `ExecutionGuard::assertWritableThroughClosure`
 - [ ] T007 `ClosureGuard` y `ExecutionGuard::assertWritableThroughClosure`; `DeliverableAcceptanceService` y `LessonLearnedService` pasan a usarla y la lista de entregables se materializa también en `Cierre`
 
@@ -27,10 +27,10 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 
 ## US3 – Consolidación de lecciones (P1)
 - [ ] T018 [P] Tests `LessonConsolidationServiceTest` (confirmar exige resumen y ≥ 1 lección, huella, invalidación por cambio, `setShared` auditado, bloqueos) y `LessonConsolidationTest` de integración
-- [ ] T019 `LessonConsolidationService`, `LessonLearnedService::setShared`, `ConfirmConsolidationRequest`, `LessonConsolidationController`, rutas y vista `closure/lessons`; `LessonRequest` acepta `shared` y la ventana de `Cierre`
+- [ ] T019 `LessonConsolidationService`, `LessonLearnedService::setShared`, `ConfirmConsolidationRequest`, `LessonConsolidationController`, rutas y vista `closure/lessons`; `LessonRequest` acepta `shared`; `LessonLearnedController` y `ProjectDeliverableController` pasan de `editExecution` a `editLessons`/`editDeliverables` (también el cálculo de `canEdit` en sus vistas)
 
 ## US4 – Aprobación del cierre y archivo (P1)
-- [ ] T020 [P] Tests `ClosureSnapshotTest`, `ClosurePhaseWorkflowTest` (flujo completo hasta archivar; no se puede solicitar ni aprobar con condiciones incumplidas; condición que se rompe entre solicitud y aprobación; rechazo del cierre; solo lectura tras archivar; el proyecto archivado sigue en el CMI) y `ClosureMigrationTest`
+- [ ] T020 [P] Tests `ClosureSnapshotTest`, `ClosurePhaseWorkflowTest` (flujo completo hasta archivar; no se puede solicitar ni aprobar con condiciones incumplidas; condición que se rompe entre solicitud y aprobación; rechazo del cierre; solo lectura tras archivar; el proyecto archivado sigue en el CMI; retroceso desde `Cierre` conserva informe y lecciones e invalida la consolidación) y `ClosureMigrationTest`
 - [ ] T021 `ClosureSnapshot` etiquetado; migración `000018` que recalcula proyectos en `Cierre`; resumen de cierre en la ficha del proyecto
 
 ## US5 – Biblioteca de lecciones (P2)

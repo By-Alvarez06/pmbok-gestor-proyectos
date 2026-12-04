@@ -24,7 +24,7 @@ PHP 8.4 / Laravel 13, `mongodb/laravel-mongodb:^5.12`, Blade + Tailwind v4, Pest
 
 ## Decisiones de diseño
 
-1. **Sin ciclos de dependencias** (lección de la `008`): `PhaseEngineService` recibe los contribuyentes de instantánea y ahora las barreras de aprobación. Por eso `ClosureSnapshot`, `ClosureApprovalGuard` y `ClosureConditions` consultan solo modelos y `BaselineService` (que no tiene dependencias); nunca `ClosureDeliverableSync` ni servicios que dependan del motor.
+1. **Sin ciclos de dependencias** (lección de la `008`): `PhaseEngineService` recibe los contribuyentes de instantánea y ahora las barreras de aprobación. Por eso `ClosureSnapshot`, `ClosureApprovalGuard` y `ClosureConditions` consultan solo modelos y `BaselineService` (que no tiene dependencias); nunca `ClosureDeliverableSync`, `ExecutionGuard`, `ClosureGuard` (usa `hasPendingTransition`) ni servicios que dependan del motor. Solo los servicios de escritura usan las guardas.
 2. **Barrera de aprobación**: contrato `App\Contracts\PhaseApprovalGuard` (`phase(): ProjectPhase`, `assertCanLeave(Project): void`), etiquetado con `APPROVAL_GUARDS_TAG` e inyectado en el motor como tercer parámetro opcional del constructor (`iterable $approvalGuards = []`, para no romper tests ni instanciaciones directas). El motor la ejecuta al solicitar y al aprobar el paso desde su fase; un `DomainException` impide la operación y la solicitud pendiente se conserva. `ClosureApprovalGuard` solo actúa en `Cierre`.
 3. **Condiciones bloqueantes** (`ClosureConditions::evaluate`): (a) cada elemento de alcance de la línea base vigente tiene un entregable `aceptado` (un elemento sin entregable cuenta como no aceptado; alcance vacío cumple vacíamente); (b) ninguna solicitud de cambio `pendiente`; (c) existe informe final; (d) existe consolidación de lecciones válida. Los riesgos `identificado`, `vigilado` o `materializado` son solo aviso.
 4. **Ventana de escritura en `Cierre`**: tres habilidades de `ProjectPolicy`: `editClosure` (gerente asignado, solo `Cierre`: informe y consolidación), `editDeliverables` y `editLessons` (gerente asignado, `Ejecución`, `Seguimiento y control` y `Cierre`: aceptar o reabrir entregables y mantener lecciones). `ExecutionGuard` gana `assertWritableThroughClosure` para esas dos; el resto de la ejecución sigue cerrado en `Cierre`. Sin esto no se podría cumplir la condición (a) en la fase donde se exige.
@@ -40,7 +40,7 @@ PHP 8.4 / Laravel 13, `mongodb/laravel-mongodb:^5.12`, Blade + Tailwind v4, Pest
 
 ## Entregables gestionados
 
-`cie-aceptacion-informe-final` y `cie-lecciones-aprendidas`. Los tests de la `003` y `008` que usan `cie-aceptacion-informe-final` como ejemplo de marcado manual se adaptan a otro entregable.
+`cie-aceptacion-informe-final` y `cie-lecciones-aprendidas`. `PhaseEngineServiceTest` (único test que marca a mano `cie-aceptacion-informe-final`) se adapta a otro entregable.
 
 ## Auditoría
 

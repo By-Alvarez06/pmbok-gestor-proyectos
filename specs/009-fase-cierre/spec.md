@@ -87,7 +87,7 @@ Como Superadmin, quiero aprobar el cierre solo cuando se cumplen las condiciones
 **Acceptance Scenarios**:
 
 1. **Given** un proyecto en `Cierre` con las condiciones cumplidas, **When** el gerente solicita el cierre, **Then** se crea la solicitud de paso de tipo cierre final con comentario, como en las demás fases.
-2. **Given** una solicitud de cierre pendiente, **When** el Superadmin intenta aprobar y entre tanto dejó de cumplirse una condición bloqueante (p. ej., una solicitud de cambio nueva o un entregable reabierto), **Then** la aprobación se rechaza con el motivo y la solicitud sigue pendiente.
+2. **Given** una solicitud de cierre pendiente, **When** el Superadmin intenta aprobar y entre tanto dejó de cumplirse una condición bloqueante (p. ej., un entregable reabierto; una solicitud de cambio nueva solo es posible tras un retroceso de fase), **Then** la aprobación se rechaza con el motivo y la solicitud sigue pendiente.
 3. **Given** una solicitud válida, **When** el Superadmin aprueba, **Then** el proyecto pasa a `archivado`, se registra la fecha de cierre y la instantánea de `Cierre` incluye el informe final (última generación), las lecciones consolidadas con su marca de compartidas y el resumen general.
 4. **Given** un proyecto archivado, **Then** todo el sistema lo trata como solo lectura (fases, ejecución, seguimiento, cierre) y sigue siendo consultable por su gerente y por el Superadmin.
 5. **Given** un proyecto archivado, **Then** sigue contando en el CMI del portafolio como archivado.
@@ -152,7 +152,7 @@ Como gerente, quiero consultar las lecciones compartidas de proyectos ya cerrado
 
 - **SC-001**: El informe final coincide con casos numéricos documentados en los tests (p. ej., presupuesto original 12 000, vigente 15 000, costo real 14 000 ⇒ variación 1 000 y CPI 1,07; plan 2026-10-01 a 2026-12-15 y real 2026-10-01 a 2026-12-22 ⇒ 7 días de retraso).
 - **SC-002**: Ningún proyecto con un entregable sin aceptar o una solicitud pendiente se puede archivar, ni solicitando ni aprobando.
-- **SC-003**: Un gerente nunca ve lecciones no compartidas ni de proyectos no archivados de otros proyectos.
+- **SC-003**: En la biblioteca, un gerente nunca ve lecciones no compartidas ni de proyectos no archivados (las de su propio proyecto las consulta en la pantalla del proyecto).
 - **SC-004**: El 100 % de las acciones de escritura quedan en la bitácora y el 100 % de los accesos no autorizados devuelven `403`.
 - **SC-005**: Todas las pantallas se pueden usar solo con teclado y cumplen WCAG 2.2 AA.
 
@@ -160,7 +160,7 @@ Como gerente, quiero consultar las lecciones compartidas de proyectos ya cerrado
 
 - El archivo en solo lectura lo hace el motor de fases (`CierreFinal`, spec `003`); la `009` aporta las condiciones, el informe, la consolidación y la biblioteca, sin duplicar la máquina de estados.
 - El cierre se aprueba por el Superadmin como en las demás fases; no hay rol de cliente ni de sponsor aparte.
-- Las lecciones nacen en la `008` y en `Ejecución`; en `Cierre` se consolidan, no se vuelven a registrar por otro camino distinto de esa pantalla.
+- Las lecciones nacen en la `008` y en `Ejecución`; en `Cierre` se pueden editar, agregar y borrar desde la pantalla de lecciones de la `008` (enlazada desde la consolidación), que ahí se habilita; la pantalla de consolidación solo marca como compartidas y confirma.
 - PDF y Excel del informe quedan para la `010`; el informe se consulta en pantalla.
 - El cronograma real se obtiene de las fechas de las tareas de la `007`; si no hay tareas, no hay comparación.
 - El CMI de la `005` ya cuenta los proyectos archivados; la `010` añade sus indicadores de cierre.
