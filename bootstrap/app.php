@@ -41,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $request->is('cmi*', 'proyectos/*/cmi*') => 'cmi',
                 $request->is('proyectos/*/planificacion*') => 'project_plan',
                 $request->is('proyectos/*/ejecucion*') => 'project_execution',
+                $request->is('proyectos/*/seguimiento*') => 'project_control',
                 $request->is('proyectos/*/acta*') => 'project_charter',
                 $request->is('proyectos/*/interesados*') => 'stakeholder',
                 $request->is('admin/proyectos*', 'proyectos*') => 'project',

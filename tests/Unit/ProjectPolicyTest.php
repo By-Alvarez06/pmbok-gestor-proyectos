@@ -155,3 +155,31 @@ it('limita el CMI del portafolio al Superadmin activo', function (): void {
         ->and($policy->viewPortfolioCmi(User::factory()->superadmin()->inactive()->create()))->toBeFalse()
         ->and($policy->viewPortfolioCmi(User::factory()->administrador()->create()))->toBeFalse();
 });
+
+it('permite editar el seguimiento y control solo al gerente asignado en Seguimiento y control', function (): void {
+    $manager = User::factory()->administrador()->create();
+    $other = User::factory()->administrador()->create();
+    $superadmin = User::factory()->superadmin()->create();
+    $mine = ['manager_id' => (string) $manager->getKey()];
+    $policy = new ProjectPolicy;
+
+    expect($policy->editControl($manager, Project::factory()->inPhase(ProjectPhase::SeguimientoControl)->create($mine)))->toBeTrue()
+        ->and($policy->editControl($manager, Project::factory()->inPhase(ProjectPhase::Ejecucion)->create($mine)))->toBeFalse()
+        ->and($policy->editControl($manager, Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeFalse()
+        ->and($policy->editControl($other, Project::factory()->inPhase(ProjectPhase::SeguimientoControl)->create($mine)))->toBeFalse()
+        ->and($policy->editControl($superadmin, Project::factory()->inPhase(ProjectPhase::SeguimientoControl)->create($mine)))->toBeFalse()
+        ->and($policy->editControl($manager, Project::factory()->archived()->create($mine)))->toBeFalse();
+});
+
+it('permite decidir solicitudes de cambio solo al Superadmin activo en Seguimiento y control', function (): void {
+    $manager = User::factory()->administrador()->create();
+    $mine = ['manager_id' => (string) $manager->getKey()];
+    $policy = new ProjectPolicy;
+    $control = Project::factory()->inPhase(ProjectPhase::SeguimientoControl)->create($mine);
+
+    expect($policy->decideChange(User::factory()->superadmin()->create(), $control))->toBeTrue()
+        ->and($policy->decideChange(User::factory()->superadmin()->inactive()->create(), $control))->toBeFalse()
+        ->and($policy->decideChange($manager, $control))->toBeFalse()
+        ->and($policy->decideChange(User::factory()->superadmin()->create(), Project::factory()->inPhase(ProjectPhase::Ejecucion)->create($mine)))->toBeFalse()
+        ->and($policy->decideChange(User::factory()->superadmin()->create(), Project::factory()->archived()->create($mine)))->toBeFalse();
+});

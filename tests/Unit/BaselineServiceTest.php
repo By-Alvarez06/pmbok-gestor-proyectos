@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\BaselineVersion;
 use App\Models\Project;
 use App\Services\BaselineService;
 use Tests\Concerns\RefreshesMongoDatabase;
@@ -70,4 +71,42 @@ it('lee el equipo congelado en la instantánea de Planificación', function (): 
     expect($service->team($project))->toHaveCount(1)
         ->and($service->team($project)[0]['name'])->toBe('Ana Ruiz')
         ->and($service->team(Project::factory()->create()))->toBe([]);
+});
+
+it('marca la instantánea de Planificación como versión 1', function (): void {
+    $project = Project::factory()->create(['closed_phase_snapshots' => frozenBaseline()]);
+    $service = new BaselineService;
+
+    expect($service->current($project)['version'])->toBe(1)
+        ->and($service->versions($project))->toBe([['number' => 1, 'source' => 'planificacion', 'change_request_id' => null, 'created_at' => null]])
+        ->and($service->version($project, 1)['version'])->toBe(1)
+        ->and($service->version($project, 2))->toBeNull();
+});
+
+it('devuelve la versión de mayor número como línea base vigente y conserva las anteriores', function (): void {
+    $project = Project::factory()->create(['closed_phase_snapshots' => frozenBaseline()]);
+    $id = (string) $project->getKey();
+    BaselineVersion::factory()->create(['project_id' => $id, 'number' => 2, 'change_request_id' => 'cr1', 'cost' => ['items' => [['id' => 'bu1', 'name' => 'Desarrollo', 'amount' => 15000.0]], 'total' => 15000.0]]);
+    BaselineVersion::factory()->create(['project_id' => $id, 'number' => 3, 'change_request_id' => 'cr2', 'cost' => ['items' => [], 'total' => 18000.0]]);
+    BaselineVersion::factory()->create(['number' => 9]); // otro proyecto
+    $service = new BaselineService;
+
+    $current = $service->current($project);
+    $versions = $service->versions($project);
+
+    expect($current['version'])->toBe(3)
+        ->and($current['change_request_id'])->toBe('cr2')
+        ->and($service->costTotal($project))->toBe(18000.0)
+        ->and(array_column($versions, 'number'))->toBe([1, 2, 3])
+        ->and(array_column($versions, 'source'))->toBe(['planificacion', 'cambio', 'cambio'])
+        ->and($versions[1]['change_request_id'])->toBe('cr1')
+        ->and($service->version($project, 1)['cost']['total'])->toBe(12000.0)
+        ->and($service->version($project, 2)['cost']['total'])->toBe(15000.0)
+        ->and($service->version($project, 3)['version'])->toBe(3);
+});
+
+it('no expone versiones si el proyecto no tiene línea base inicial', function (): void {
+    $project = Project::factory()->create();
+
+    expect((new BaselineService)->versions($project))->toBe([]);
 });

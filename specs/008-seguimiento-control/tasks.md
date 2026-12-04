@@ -3,12 +3,12 @@
 Los tests de cada bloque se escriben y se ven fallar antes de su implementación. `[P]` = paralelizable.
 
 ## Fundación
-- [ ] T001 Enums `ChangeRequestType`, `ChangeRequestStatus`, `RiskTrackingStatus`, `LessonCategory`; modelos `PerformanceMeasurement`, `ChangeRequest`, `BaselineVersion`, `RiskTracking`, `LessonLearned` y factories; `config/evm.php`; migración de índices `000015`; registrar las 5 colecciones en `RefreshesMongoDatabase`
-- [ ] T002 [P] Tests de `ProjectPolicy::editControl` (gerente asignado, otro gerente, Superadmin, solo `Seguimiento y control`, archivado) y `decideChange` (solo Superadmin activo, fase y archivado)
-- [ ] T003 `ProjectPolicy::editControl` y `decideChange` + rama `project_control` en `bootstrap/app.php` (`proyectos/*/seguimiento*`), colocada antes de la rama genérica `proyectos*`
-- [ ] T004 [P] Tests de `BaselineService` versionado (sin versiones usa la instantánea, con versiones devuelve la mayor, `versions()` y `version($n)`, proyecto sin línea base)
-- [ ] T005 `BaselineService::current/versions/version` versionados; añadir `seg-valor-ganado-semaforos` y `seg-riesgos-cambios-lecciones` a `MANAGED_TEMPLATE_CODES` y adaptar los tests de la `003` que los usan como entregables manuales
-- [ ] T006 `ControlGuard` (proyecto activo, `Seguimiento y control`, sin solicitud de paso pendiente) con sus tests
+- [x] T001 Enums `ChangeRequestType`, `ChangeRequestStatus`, `RiskTrackingStatus`, `LessonCategory`; modelos `PerformanceMeasurement`, `ChangeRequest`, `BaselineVersion`, `RiskTracking`, `LessonLearned` y factories; `config/evm.php`; migración de índices `000015`; registrar las 5 colecciones en `RefreshesMongoDatabase`
+- [x] T002 [P] Tests de `ProjectPolicy::editControl` (gerente asignado, otro gerente, Superadmin, solo `Seguimiento y control`, archivado) y `decideChange` (solo Superadmin activo, fase y archivado)
+- [x] T003 `ProjectPolicy::editControl` y `decideChange` + rama `project_control` en `bootstrap/app.php` (`proyectos/*/seguimiento*`), colocada antes de la rama genérica `proyectos*`
+- [x] T004 [P] Tests de `BaselineService` versionado (sin versiones usa la instantánea, con versiones devuelve la mayor, `versions()` y `version($n)`, proyecto sin línea base)
+- [x] T005 `BaselineService::current/versions/version` versionados; añadir `seg-valor-ganado-semaforos` y `seg-riesgos-cambios-lecciones` a `MANAGED_TEMPLATE_CODES` y adaptar los tests de la `003` que los usan como entregables manuales
+- [x] T006 `ControlGuard` (proyecto activo, `Seguimiento y control`, sin solicitud de paso pendiente) con sus tests
 
 ## US1 – Valor ganado con fecha de corte (P1)
 - [ ] T007 [P] Tests `EarnedValueServiceTest` con los casos numéricos del contrato (CV −500, SV −1 000, CPI 0,8889, SPI 0,8, EAC 11 250, ETC 6 750, VAC −1 250; PV 2 500 y 6 250; corte antes del inicio y después del fin; hito; divisor cero ⇒ `null`; EV = 0 ⇒ CPI 0 y EAC/ETC/VAC `null`; sin línea base ⇒ `null`; umbrales de semáforo)
