@@ -11,12 +11,12 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T006 `ControlGuard` (proyecto activo, `Seguimiento y control`, sin solicitud de paso pendiente) con sus tests
 
 ## US1 – Valor ganado con fecha de corte (P1)
-- [ ] T007 [P] Tests `EarnedValueServiceTest` con los casos numéricos del contrato (CV −500, SV −1 000, CPI 0,8889, SPI 0,8, EAC 11 250, ETC 6 750, VAC −1 250; PV 2 500 y 6 250; corte antes del inicio y después del fin; hito; divisor cero ⇒ `null`; EV = 0 ⇒ CPI 0 y EAC/ETC/VAC `null`; sin línea base ⇒ `null`; umbrales de semáforo)
-- [ ] T008 `EarnedValueService` (lee `BaselineService`, `ExecutionMetricsService` y `config/evm.php`)
-- [ ] T009 [P] Tests `PerformanceMeasurementServiceTest` (guardar con versión usada, fecha no futura, auditoría, bloqueos de fase/archivo/solicitud pendiente) y `ControlDeliverableSyncTest` (`seg-valor-ganado-semaforos`)
-- [ ] T010 `PerformanceMeasurementService`, `ControlDeliverableSync` (parte de mediciones)
-- [ ] T011 [P] Tests de integración `ProjectControlTest` (valores en pantalla, cambio de fecha de corte, «No calculable», semáforo con texto, `403` de otro gerente, Superadmin solo lectura)
-- [ ] T012 `MeasurementRequest`, `ProjectControlController`, `PerformanceMeasurementController`, rutas, vistas `control/show` + parciales `subnav` y `semaforo`; enlace «Seguimiento» en `initiation-nav` y ficha del proyecto
+- [x] T007 [P] Tests `EarnedValueServiceTest` con los casos numéricos del contrato (CV −500, SV −1 000, CPI 0,8889, SPI 0,8, EAC 11 250, ETC 6 750, VAC −1 250; PV 2 500 y 6 250; corte antes del inicio y después del fin; hito; divisor cero ⇒ `null`; EV = 0 ⇒ CPI 0 y EAC/ETC/VAC `null`; sin línea base ⇒ `null`; umbrales de semáforo)
+- [x] T008 `EarnedValueService` (lee `BaselineService`, `ExecutionMetricsService` y `config/evm.php`)
+- [x] T009 [P] Tests `PerformanceMeasurementServiceTest` (guardar con versión usada, fecha no futura, auditoría, bloqueos de fase/archivo/solicitud pendiente) y `ControlDeliverableSyncTest` (`seg-valor-ganado-semaforos`)
+- [x] T010 `PerformanceMeasurementService`, `ControlDeliverableSync` (parte de mediciones)
+- [x] T011 [P] Tests de integración `ProjectControlTest` (valores en pantalla, cambio de fecha de corte, «No calculable», semáforo con texto, `403` de otro gerente, Superadmin solo lectura)
+- [x] T012 `MeasurementRequest`, `ProjectControlController`, `PerformanceMeasurementController`, rutas, vistas `control/show` + parciales `subnav` y `semaforo`; enlace «Seguimiento» en `initiation-nav` y ficha del proyecto
 
 ## US2 – Solicitudes de cambio y versiones de línea base (P1)
 - [ ] T013 [P] Tests `BaselineVersionServiceTest` (agregar/editar/quitar en alcance, cronograma y costo; versión 2 con la 1 intacta; validaciones: monto negativo, fin < inicio, `depends_on` limpiado, bloqueo de elemento con entregable presentado o aceptado, borrado del entregable en trabajo; versión consecutiva e índice único; dos solicitudes sobre el mismo elemento: la segunda se aplica sobre la versión vigente y falla con mensaje si el elemento ya no existe)
