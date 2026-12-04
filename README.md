@@ -4,7 +4,7 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 
 ---
 
-## 1. Estado actual del proyecto (specs implementadas `001`–`006`)
+## 1. Estado actual del proyecto (specs implementadas `001`–`007`)
 
 | Spec | Rama / Estado | Alcance implementado |
 |---|---|---|
@@ -14,6 +14,7 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 | `004-fase-inicio` | Implementada en `004-fase-inicio` | Acta de constitución con estados `borrador` → `lista_para_aprobacion` → `aprobada` y bloqueo optimista por versión (`/proyectos/{id}/acta`), decisión del sponsor registrada por el Superadmin con historial y copia de presupuesto y fechas al proyecto, registro de interesados con matriz de poder e interés 2×2 accesible (`/proyectos/{id}/interesados`), entregables de Inicio sincronizados automáticamente por el motor de fases, instantánea de acta e interesados al pasar a Planificación y actas pendientes en el panel PMO. |
 | `005-cmi-basico` | Implementada en `005-cmi-basico` | CMI de proyecto (`/proyectos/{id}/cmi`: fase, días en la fase, entregables obligatorios y semáforo de salud explicado) y CMI del portafolio para el Superadmin (`/cmi`: distribución por fase y gerente, solicitudes pendientes y proyectos con alertas). Umbrales por defecto en `config/cmi.php`. |
 | `006-fase-planificacion` | Implementada en `006-fase-planificacion` | Plan del proyecto (`/proyectos/{id}/planificacion`): enfoque, alcance/EDT, cronograma con Gantt, presupuesto, equipo, RACI, riesgos, comunicaciones y calidad. Las líneas base se congelan al aprobar el paso a Ejecución. |
+| `007-fase-ejecucion` | Implementada en `007-fase-ejecucion` | Tablero Kanban de tareas con botones «Mover a…» y avance (`/proyectos/{id}/ejecucion`), horas y costo real por tarea (`/ejecucion/horas`), incidentes con resolución (`/ejecucion/incidentes`) y presentación y aceptación de entregables por el cliente (`/ejecucion/entregables`). Los 3 entregables `eje-*` se sincronizan solos, el resumen se congela en la instantánea de `Ejecución` y `ExecutionMetricsService` deja avance y costo real listos para el valor ganado de la `008`. Editable en `Ejecución` y `Seguimiento y control`. |
 
 ---
 
@@ -143,7 +144,7 @@ El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los prin
 | `004` | `004-fase-inicio` | Fase de Inicio (acta de constitución, interesados, sponsor) — **implementada** | `003` |
 | `005` | `005-cmi-basico` | CMI básico de proyecto y de portafolio — **implementada** | `004` |
 | `006` | `006-fase-planificacion` | Fase de Planificación y líneas base — **implementada** | `004` |
-| `007` | `007-fase-ejecucion` | Fase de Ejecución (Kanban, horas, costos reales, incidentes) | `006` |
+| `007` | `007-fase-ejecucion` | Fase de Ejecución (Kanban, horas, costos reales, incidentes) — **implementada** | `006` |
 | `008` | `008-seguimiento-control` | Seguimiento, control (EVM) y solicitudes de cambio | `007` |
 | `009` | `009-fase-cierre` | Fase de Cierre e informe final | `008` |
 | `010` | `010-cmi-completo` | CMI completo (Balanced Scorecard y exportación PDF/Excel) | `005`, `008` |

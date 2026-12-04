@@ -185,7 +185,7 @@ it('sincroniza entregables gestionados, omite plantillas inactivas o de otra fas
     $planning = Project::factory()->inPhase(ProjectPhase::Planificacion)->create(['manager_id' => (string) $manager->getKey()]);
     expect($engine->syncManagedDeliverable($project, 'ini-registro-interesados', true, $manager, 'X', 'prueba'))->toBeFalse()
         ->and($engine->syncManagedDeliverable($planning, 'ini-acta-constitucion', true, $manager, 'X', 'prueba'))->toBeFalse()
-        ->and(static fn (): bool => $engine->syncManagedDeliverable($project, 'eje-seguimiento-tareas', true, $manager, 'X', 'prueba'))
+        ->and(static fn (): bool => $engine->syncManagedDeliverable($project, 'seg-valor-ganado-semaforos', true, $manager, 'X', 'prueba'))
         ->toThrow(DomainException::class);
 });
 

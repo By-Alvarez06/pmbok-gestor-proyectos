@@ -10,12 +10,17 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
+use App\Http\Controllers\ProjectDeliverableController;
+use App\Http\Controllers\ProjectExecutionController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectPlanController;
+use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\WorkEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StatusController::class, 'show'])->name('status.home');
@@ -62,6 +67,26 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::post('/{project}/planificacion/{section}', [ProjectPlanController::class, 'store'])->name('plan.item.store');
         Route::put('/{project}/planificacion/{section}/{item}', [ProjectPlanController::class, 'update'])->name('plan.item.update');
         Route::delete('/{project}/planificacion/{section}/{item}', [ProjectPlanController::class, 'destroy'])->name('plan.item.destroy');
+
+        Route::get('/{project}/ejecucion', [ProjectExecutionController::class, 'show'])->name('execution.show');
+        Route::post('/{project}/ejecucion/tareas', [ProjectTaskController::class, 'store'])->name('execution.tasks.store');
+        Route::put('/{project}/ejecucion/tareas/{task}', [ProjectTaskController::class, 'update'])->name('execution.tasks.update');
+        Route::patch('/{project}/ejecucion/tareas/{task}/estado', [ProjectTaskController::class, 'move'])->name('execution.tasks.move');
+        Route::delete('/{project}/ejecucion/tareas/{task}', [ProjectTaskController::class, 'destroy'])->name('execution.tasks.destroy');
+        Route::get('/{project}/ejecucion/horas', [WorkEntryController::class, 'index'])->name('execution.entries.index');
+        Route::post('/{project}/ejecucion/horas', [WorkEntryController::class, 'store'])->name('execution.entries.store');
+        Route::put('/{project}/ejecucion/horas/{entry}', [WorkEntryController::class, 'update'])->name('execution.entries.update');
+        Route::delete('/{project}/ejecucion/horas/{entry}', [WorkEntryController::class, 'destroy'])->name('execution.entries.destroy');
+        Route::get('/{project}/ejecucion/incidentes', [IncidentController::class, 'index'])->name('execution.incidents.index');
+        Route::post('/{project}/ejecucion/incidentes', [IncidentController::class, 'store'])->name('execution.incidents.store');
+        Route::put('/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'update'])->name('execution.incidents.update');
+        Route::patch('/{project}/ejecucion/incidentes/{incident}/resolver', [IncidentController::class, 'resolve'])->name('execution.incidents.resolve');
+        Route::patch('/{project}/ejecucion/incidentes/{incident}/reabrir', [IncidentController::class, 'reopen'])->name('execution.incidents.reopen');
+        Route::delete('/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'destroy'])->name('execution.incidents.destroy');
+        Route::get('/{project}/ejecucion/entregables', [ProjectDeliverableController::class, 'index'])->name('execution.deliverables.index');
+        Route::patch('/{project}/ejecucion/entregables/{deliverable}/presentar', [ProjectDeliverableController::class, 'present'])->name('execution.deliverables.present');
+        Route::patch('/{project}/ejecucion/entregables/{deliverable}/decision', [ProjectDeliverableController::class, 'decide'])->name('execution.deliverables.decide');
+        Route::patch('/{project}/ejecucion/entregables/{deliverable}/reabrir', [ProjectDeliverableController::class, 'reopen'])->name('execution.deliverables.reopen');
 
         Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
         Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');

@@ -132,6 +132,22 @@ it('permite editar el plan solo al gerente asignado de un proyecto activo en Pla
         ->and($policy->editPlan($manager, Project::factory()->archived()->create(['manager_id' => (string) $manager->getKey()])))->toBeFalse();
 });
 
+it('permite editar la ejecución solo al gerente asignado en Ejecución y Seguimiento y control', function (): void {
+    $manager = User::factory()->administrador()->create();
+    $other = User::factory()->administrador()->create();
+    $superadmin = User::factory()->superadmin()->create();
+    $mine = ['manager_id' => (string) $manager->getKey()];
+    $policy = new ProjectPolicy;
+
+    expect($policy->editExecution($manager, Project::factory()->inPhase(ProjectPhase::Ejecucion)->create($mine)))->toBeTrue()
+        ->and($policy->editExecution($manager, Project::factory()->inPhase(ProjectPhase::SeguimientoControl)->create($mine)))->toBeTrue()
+        ->and($policy->editExecution($manager, Project::factory()->inPhase(ProjectPhase::Planificacion)->create($mine)))->toBeFalse()
+        ->and($policy->editExecution($manager, Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeFalse()
+        ->and($policy->editExecution($other, Project::factory()->inPhase(ProjectPhase::Ejecucion)->create($mine)))->toBeFalse()
+        ->and($policy->editExecution($superadmin, Project::factory()->inPhase(ProjectPhase::Ejecucion)->create($mine)))->toBeFalse()
+        ->and($policy->editExecution($manager, Project::factory()->archived()->create($mine)))->toBeFalse();
+});
+
 it('limita el CMI del portafolio al Superadmin activo', function (): void {
     $policy = new ProjectPolicy;
 
