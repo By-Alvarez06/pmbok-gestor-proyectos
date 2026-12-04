@@ -183,3 +183,35 @@ it('permite decidir solicitudes de cambio solo al Superadmin activo en Seguimien
         ->and($policy->decideChange(User::factory()->superadmin()->create(), Project::factory()->inPhase(ProjectPhase::Ejecucion)->create($mine)))->toBeFalse()
         ->and($policy->decideChange(User::factory()->superadmin()->create(), Project::factory()->archived()->create($mine)))->toBeFalse();
 });
+
+it('permite editar el cierre solo al gerente asignado en Cierre', function (): void {
+    $manager = User::factory()->administrador()->create();
+    $other = User::factory()->administrador()->create();
+    $superadmin = User::factory()->superadmin()->create();
+    $mine = ['manager_id' => (string) $manager->getKey()];
+    $policy = new ProjectPolicy;
+
+    expect($policy->editClosure($manager, Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeTrue()
+        ->and($policy->editClosure($manager, Project::factory()->inPhase(ProjectPhase::SeguimientoControl)->create($mine)))->toBeFalse()
+        ->and($policy->editClosure($other, Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeFalse()
+        ->and($policy->editClosure($superadmin, Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeFalse()
+        ->and($policy->editClosure($manager, Project::factory()->archived()->create($mine)))->toBeFalse();
+});
+
+it('permite mantener entregables y lecciones en Ejecución, Seguimiento y control y Cierre', function (): void {
+    $manager = User::factory()->administrador()->create();
+    $other = User::factory()->administrador()->create();
+    $mine = ['manager_id' => (string) $manager->getKey()];
+    $policy = new ProjectPolicy;
+
+    foreach (['editDeliverables', 'editLessons'] as $ability) {
+        foreach ([ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl, ProjectPhase::Cierre] as $phase) {
+            expect($policy->{$ability}($manager, Project::factory()->inPhase($phase)->create($mine)))->toBeTrue();
+        }
+
+        expect($policy->{$ability}($manager, Project::factory()->inPhase(ProjectPhase::Planificacion)->create($mine)))->toBeFalse()
+            ->and($policy->{$ability}($other, Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeFalse()
+            ->and($policy->{$ability}(User::factory()->superadmin()->create(), Project::factory()->inPhase(ProjectPhase::Cierre)->create($mine)))->toBeFalse()
+            ->and($policy->{$ability}($manager, Project::factory()->archived()->create($mine)))->toBeFalse();
+    }
+});

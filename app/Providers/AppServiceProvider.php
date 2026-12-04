@@ -27,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public const string SNAPSHOT_CONTRIBUTORS_TAG = 'phase.snapshot_contributors';
 
+    public const string APPROVAL_GUARDS_TAG = 'phase.approval_guards';
+
     public function register(): void
     {
         $this->app->tag([InitiationSnapshot::class, PlanningSnapshot::class, ExecutionSnapshot::class, ControlSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
@@ -34,6 +36,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->when(PhaseEngineService::class)
             ->needs('$snapshotContributors')
             ->giveTagged(self::SNAPSHOT_CONTRIBUTORS_TAG);
+
+        $this->app->tag([], self::APPROVAL_GUARDS_TAG);
+
+        $this->app->when(PhaseEngineService::class)
+            ->needs('$approvalGuards')
+            ->giveTagged(self::APPROVAL_GUARDS_TAG);
     }
 
     public function boot(): void

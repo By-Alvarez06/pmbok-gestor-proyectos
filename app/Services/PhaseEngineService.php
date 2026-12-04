@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\PhaseApprovalGuard;
 use App\Contracts\PhaseSnapshotContributor;
 use App\Enums\PhaseTransitionStatus;
 use App\Enums\PhaseTransitionType;
@@ -38,14 +39,18 @@ final class PhaseEngineService
         'eje-incidentes-aceptacion',
         'seg-valor-ganado-semaforos',
         'seg-riesgos-cambios-lecciones',
+        'cie-aceptacion-informe-final',
+        'cie-lecciones-aprendidas',
     ];
 
     /**
      * @param  iterable<PhaseSnapshotContributor>  $snapshotContributors
+     * @param  iterable<PhaseApprovalGuard>  $approvalGuards
      */
     public function __construct(
         private readonly AuditService $auditService,
         private readonly iterable $snapshotContributors = [],
+        private readonly iterable $approvalGuards = [],
     ) {}
 
     public static function isManaged(PhaseDeliverableTemplate $template): bool
@@ -271,6 +276,8 @@ final class PhaseEngineService
             throw new DomainException('No puedes solicitar el paso de fase mientras queden entregables obligatorios pendientes.');
         }
 
+        $this->assertApprovalGuards($project);
+
         $nextPhase = $project->current_phase->next();
         $transitionType = $nextPhase instanceof ProjectPhase
             ? PhaseTransitionType::Avance
@@ -330,6 +337,8 @@ final class PhaseEngineService
         if ($readiness->missingRequired !== []) {
             throw new DomainException('Existen entregables obligatorios pendientes en la fase actual.');
         }
+
+        $this->assertApprovalGuards($project);
 
         $now = CarbonImmutable::now('UTC');
         $cleanComment = trim($comment);
@@ -509,6 +518,15 @@ final class PhaseEngineService
         );
 
         return $transition;
+    }
+
+    private function assertApprovalGuards(Project $project): void
+    {
+        foreach ($this->approvalGuards as $guard) {
+            if ($guard->phase() === $project->current_phase) {
+                $guard->assertCanLeave($project);
+            }
+        }
     }
 
     /**

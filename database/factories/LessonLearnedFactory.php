@@ -27,6 +27,7 @@ class LessonLearnedFactory extends Factory
             'description' => fake()->sentence(),
             'category' => LessonCategory::Recomendacion->value,
             'domain' => null,
+            'shared' => false,
             'created_by' => null,
             'created_by_name' => fake()->name(),
         ];

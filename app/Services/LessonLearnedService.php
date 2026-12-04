@@ -47,7 +47,7 @@ final class LessonLearnedService
      */
     public function create(User $actor, Project $project, array $data, ?string $ipAddress = null): LessonLearned
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
 
         $lesson = LessonLearned::query()->create([
             'project_id' => (string) $project->getKey(),
@@ -67,7 +67,7 @@ final class LessonLearnedService
      */
     public function update(User $actor, Project $project, LessonLearned $lesson, array $data, ?string $ipAddress = null): LessonLearned
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $lesson);
 
         $before = $this->snapshot($lesson);
@@ -84,7 +84,7 @@ final class LessonLearnedService
 
     public function delete(User $actor, Project $project, LessonLearned $lesson, ?string $ipAddress = null): void
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $lesson);
 
         $before = $this->snapshot($lesson);

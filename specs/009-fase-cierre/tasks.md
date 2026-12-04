@@ -3,13 +3,13 @@
 Los tests de cada bloque se escriben y se ven fallar antes de su implementación. `[P]` = paralelizable.
 
 ## Fundación
-- [ ] T001 Modelos `ClosureReport` y `LessonConsolidation` con factories; campo `shared` en `LessonLearned` (cast bool, ausente = `false`); migración de índices `000017`; registrar las 2 colecciones en `RefreshesMongoDatabase`
-- [ ] T002 [P] Tests de `ProjectPolicy::editClosure` (solo `Cierre`), `editDeliverables` y `editLessons` (`Ejecución`, `Seguimiento y control` y `Cierre`); gerente asignado, otro gerente, Superadmin y archivado
-- [ ] T003 `ProjectPolicy::editClosure/editDeliverables/editLessons` + rama `project_closure` en `bootstrap/app.php` (`proyectos/*/cierre*`), antes de la rama genérica `proyectos*`
-- [ ] T004 [P] Tests del contrato `PhaseApprovalGuard` en `PhaseEngineService` (barrera de la fase actual en `requestTransition` y `approveTransition`, `DomainException` conserva la solicitud pendiente, sin barreras no cambia nada, constructor con tercer parámetro opcional)
-- [ ] T005 `PhaseApprovalGuard`, `APPROVAL_GUARDS_TAG` en `AppServiceProvider`, inyección en el motor; añadir `cie-aceptacion-informe-final` y `cie-lecciones-aprendidas` a `MANAGED_TEMPLATE_CODES` y adaptar `PhaseEngineServiceTest` (único test que marca a mano `cie-aceptacion-informe-final`)
-- [ ] T006 [P] Tests de `ClosureGuard` (activo, `Cierre`, sin solicitud pendiente) y `ExecutionGuard::assertWritableThroughClosure`
-- [ ] T007 `ClosureGuard` y `ExecutionGuard::assertWritableThroughClosure`; `DeliverableAcceptanceService` y `LessonLearnedService` pasan a usarla y la lista de entregables se materializa también en `Cierre`
+- [x] T001 Modelos `ClosureReport` y `LessonConsolidation` con factories; campo `shared` en `LessonLearned` (cast bool, ausente = `false`); migración de índices `000017`; registrar las 2 colecciones en `RefreshesMongoDatabase`
+- [x] T002 [P] Tests de `ProjectPolicy::editClosure` (solo `Cierre`), `editDeliverables` y `editLessons` (`Ejecución`, `Seguimiento y control` y `Cierre`); gerente asignado, otro gerente, Superadmin y archivado
+- [x] T003 `ProjectPolicy::editClosure/editDeliverables/editLessons` + rama `project_closure` en `bootstrap/app.php` (`proyectos/*/cierre*`), antes de la rama genérica `proyectos*`
+- [x] T004 [P] Tests del contrato `PhaseApprovalGuard` en `PhaseEngineService` (barrera de la fase actual en `requestTransition` y `approveTransition`, `DomainException` conserva la solicitud pendiente, sin barreras no cambia nada, constructor con tercer parámetro opcional)
+- [x] T005 `PhaseApprovalGuard`, `APPROVAL_GUARDS_TAG` en `AppServiceProvider`, inyección en el motor; añadir `cie-aceptacion-informe-final` y `cie-lecciones-aprendidas` a `MANAGED_TEMPLATE_CODES` y adaptar `PhaseEngineServiceTest` (único test que marca a mano `cie-aceptacion-informe-final`)
+- [x] T006 [P] Tests de `ClosureGuard` (activo, `Cierre`, sin solicitud pendiente) y `ExecutionGuard::assertWritableThroughClosure`
+- [x] T007 `ClosureGuard` y `ExecutionGuard::assertWritableThroughClosure`; `DeliverableAcceptanceService` y `LessonLearnedService` pasan a usarla y la lista de entregables se materializa también en `Cierre`
 
 ## US1 – Condiciones de cierre (P1)
 - [ ] T008 [P] Tests `ClosureConditionsTest` (elemento sin entregable = pendiente; entregable presentado, en trabajo o rechazado incumple; alcance vacío cumple; solicitud pendiente incumple; informe y consolidación; riesgos solo aviso; huella de lecciones cambia con alta, edición, borrado y `shared`)

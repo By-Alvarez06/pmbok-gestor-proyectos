@@ -19,6 +19,7 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property string $description
  * @property LessonCategory $category
  * @property string|null $domain
+ * @property bool $shared
  * @property string|null $created_by
  * @property string|null $created_by_name
  * @property-read Project|null $project
@@ -33,14 +34,14 @@ class LessonLearned extends Model
     protected $table = 'lessons_learned';
 
     /** @var list<string> */
-    protected $fillable = ['project_id', 'title', 'description', 'category', 'domain', 'created_by', 'created_by_name'];
+    protected $fillable = ['project_id', 'title', 'description', 'category', 'domain', 'shared', 'created_by', 'created_by_name'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['category' => LessonCategory::class];
+        return ['category' => LessonCategory::class, 'shared' => 'boolean'];
     }
 
     /**

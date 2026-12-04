@@ -29,4 +29,20 @@ final class ExecutionGuard
             throw new DomainException('Existe una solicitud de paso de fase pendiente; no puedes modificar la ejecución hasta que la PMO la resuelva.');
         }
     }
+
+    /** Variante para entregables y lecciones, que también se mantienen en Cierre (spec 009). */
+    public function assertWritableThroughClosure(Project $project): void
+    {
+        if ($project->isArchived()) {
+            throw new DomainException('El proyecto está archivado en modo de solo lectura.');
+        }
+
+        if (! in_array($project->current_phase, [ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl, ProjectPhase::Cierre], true)) {
+            throw new DomainException('Los entregables y las lecciones solo pueden modificarse entre Ejecución y Cierre.');
+        }
+
+        if ($this->phaseEngine->hasPendingTransition($project)) {
+            throw new DomainException('Existe una solicitud de paso de fase pendiente; no puedes modificar el proyecto hasta que la PMO la resuelva.');
+        }
+    }
 }

@@ -41,14 +41,14 @@ final class ProjectDeliverableController extends Controller
             'readiness' => $readiness,
             'deliverables' => $this->acceptance->list($project),
             'unmatchedCriteria' => $this->acceptance->unmatchedCriteria($project),
-            'canEdit' => $actor->can('editExecution', $project) && ! $hasPending,
+            'canEdit' => $actor->can('editDeliverables', $project) && ! $hasPending,
             'hasPendingTransition' => $hasPending,
         ]);
     }
 
     public function present(Request $request, Project $project, ProjectDeliverable $deliverable): RedirectResponse
     {
-        Gate::authorize('editExecution', $project);
+        Gate::authorize('editDeliverables', $project);
         $this->ensureBelongs($project, $deliverable);
 
         try {

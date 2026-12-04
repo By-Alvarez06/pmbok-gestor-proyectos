@@ -33,7 +33,7 @@ final class DeliverableAcceptanceService
      */
     public function list(Project $project): array
     {
-        if ($project->isActive() && in_array($project->current_phase, [ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl], true)) {
+        if ($project->isActive() && in_array($project->current_phase, [ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl, ProjectPhase::Cierre], true)) {
             $this->ensureForProject($project);
         }
 
@@ -87,7 +87,7 @@ final class DeliverableAcceptanceService
 
     public function present(User $actor, Project $project, ProjectDeliverable $deliverable, ?string $ipAddress = null): ProjectDeliverable
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $deliverable);
 
         if ($deliverable->status !== DeliverableAcceptanceStatus::EnTrabajo) {
@@ -99,7 +99,7 @@ final class DeliverableAcceptanceService
 
     public function decide(User $actor, Project $project, ProjectDeliverable $deliverable, string $decision, string $decidedBy, ?string $note = null, ?string $ipAddress = null): ProjectDeliverable
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $deliverable);
 
         if ($deliverable->status !== DeliverableAcceptanceStatus::Presentado) {
@@ -127,7 +127,7 @@ final class DeliverableAcceptanceService
 
     public function reopen(User $actor, Project $project, ProjectDeliverable $deliverable, string $note, ?string $ipAddress = null): ProjectDeliverable
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $deliverable);
 
         if ($deliverable->status !== DeliverableAcceptanceStatus::Aceptado) {
