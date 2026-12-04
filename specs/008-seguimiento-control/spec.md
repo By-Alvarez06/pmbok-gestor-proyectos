@@ -4,9 +4,17 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft (pendiente de `/speckit.clarify`)
+**Status**: Clarified
 
 **Input**: User description: "Durante el seguimiento y control el gerente necesita medir el desempeño del proyecto frente a sus líneas base con la técnica de valor ganado (valor planificado, valor ganado, costo real, variaciones, índices de desempeño de costo y cronograma y estimaciones a la conclusión) en una fecha de corte, con semáforos según umbrales. Cualquier cambio en alcance, cronograma o costo debe tramitarse como una solicitud de cambio con descripción, justificación y análisis de impacto; al aprobarse genera una nueva versión de la línea base y se conserva el historial de versiones. El gerente también actualiza el estado de los riesgos y registra lecciones aprendidas a medida que surgen."
+
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: ¿Quién aprueba o rechaza las solicitudes de cambio? → A: El Superadmin, como comité de cambios/PMO (igual que los pasos de fase); el gerente asignado solo crea, edita en `borrador` y envía. Se mantiene la separación de funciones.
+- Q: ¿Qué puede modificar una solicitud aprobada? → A: Cambios estructurados por tipo que se aplican solos al aprobar: **alcance** (agregar, editar o quitar un elemento de alcance), **cronograma** (nuevas fechas de una actividad) y **costo** (nuevo monto de una partida del presupuesto o partida nueva). Cada solicitud lleva una lista de cambios en ese formato y una única aprobación los aplica todos en una versión nueva de la línea base.
+- Q: ¿Se divide la spec? → A: No; las 4 historias quedan en la `008`. Riesgos y lecciones (P2) se implementan al final y la `009` reutiliza las lecciones.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -46,7 +54,6 @@ Como gerente, quiero tramitar cualquier cambio de alcance, cronograma o costo co
 4. **Given** una solicitud aprobada, **Then** se crea una nueva versión de la línea base que aplica el cambio propuesto y las versiones anteriores permanecen intactas y consultables.
 5. **Given** versiones de la línea base, **Then** `BaselineService::current` devuelve la versión vigente y el sistema ofrece el historial de versiones con su solicitud de origen.
 6. **Given** una solicitud pendiente, **Then** el proyecto no puede cerrarse (insumo para la `009`).
-7. **Given** la creación de la primera solicitud aprobada o la revisión explícita de que no hay cambios, **Then** el entregable `seg-riesgos-cambios-lecciones` puede completarse (ver historia 3 y 4).
 
 ---
 
@@ -96,8 +103,8 @@ Como gerente, quiero registrar lecciones aprendidas a medida que surgen, para co
 - **FR-002**: El sistema DEBE ponderar PV por la duración de las actividades del cronograma de la línea base hasta la fecha de corte, y tratar los índices no calculables sin errores.
 - **FR-003**: El sistema DEBE mostrar semáforos de CPI y SPI con umbrales definidos en `config/` (y no solo por color), con el valor, el umbral y una explicación en texto.
 - **FR-004**: El sistema DEBE permitir guardar una medición (fecha, valores y semáforos) como registro histórico del proyecto.
-- **FR-005**: El sistema DEBE permitir solicitudes de cambio de alcance, cronograma o costo con descripción, justificación, análisis de impacto y estados `borrador` → `pendiente` → `aprobada` / `rechazada`.
-- **FR-006**: Solo el aprobador definido DEBE poder aprobar o rechazar; el rechazo DEBE exigir motivo; toda decisión DEBE quedar registrada con autor, fecha y nota.
+- **FR-005**: El sistema DEBE permitir solicitudes de cambio de alcance, cronograma o costo con descripción, justificación, análisis de impacto, una lista estructurada de cambios aplicables (agregar/editar/quitar elemento de alcance, fechas de actividad, monto de partida) y estados `borrador` → `pendiente` → `aprobada` / `rechazada`.
+- **FR-006**: Solo el Superadmin DEBE poder aprobar o rechazar (el gerente asignado no puede decidir sus propias solicitudes); el rechazo DEBE exigir motivo; toda decisión DEBE quedar registrada con autor, fecha y nota.
 - **FR-007**: Al aprobarse una solicitud, el sistema DEBE crear una nueva versión de la línea base con el cambio aplicado, conservar todas las versiones anteriores sin modificarlas y exponer la vigente a través de `BaselineService`.
 - **FR-008**: El sistema DEBE registrar el estado de seguimiento de los riesgos del plan y permitir riesgos nuevos, con disparador, nota e historial de estados.
 - **FR-009**: El sistema DEBE registrar lecciones aprendidas con categoría, descripción y autor, disponibles para la `009`.
@@ -129,10 +136,4 @@ Como gerente, quiero registrar lecciones aprendidas a medida que surgen, para co
 - El presupuesto de la línea base no tiene fechas y el cronograma no tiene costos; PV se pondera por duración de actividades.
 - La medición se ejecuta en `Seguimiento y control`; los datos de `Ejecución` siguen disponibles porque la `007` permite escribir en ambas fases.
 - Umbrales de semáforo fijos en `config/` por ahora; su edición por el Superadmin llega con la `010`.
-- No existe rol de cliente ni comité de cambios: las decisiones las registra un usuario existente.
-
-## [NEEDS CLARIFICATION] — por resolver en `/speckit.clarify`
-
-1. **Aprobador de cambios**: ¿el Superadmin como comité de cambios (propuesta) o el propio gerente?
-2. **Alcance de cambios aplicables**: ¿qué puede modificar exactamente una solicitud aprobada (agregar/quitar/editar un elemento de alcance, mover fechas de una actividad, ajustar una partida de presupuesto) y cómo se expresa el «cambio propuesto» de forma estructurada?
-3. **Tamaño de la spec**: ¿mantener las 4 historias juntas o dividir riesgos y lecciones (P2) en una spec posterior para respetar el principio de specs pequeñas?
+- No existe rol de cliente ni comité de cambios: el Superadmin actúa como comité de cambios.
