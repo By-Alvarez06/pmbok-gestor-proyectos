@@ -21,9 +21,9 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T012 `WorkEntryRequest`, `WorkEntryController`, vista `execution/entries`
 
 ## US4 – Presentación y aceptación (P1)
-- [ ] T013 [P] Tests `DeliverableAcceptanceServiceTest` (materialización idempotente, presentar, aceptar, rechazar con motivo, reabrir, sin línea base)
-- [ ] T014 `DeliverableAcceptanceService` y sincronización de `eje-incidentes-aceptacion`
-- [ ] T015 `AcceptanceDecisionRequest`, `ProjectDeliverableController`, vista `execution/deliverables`
+- [x] T013 [P] Tests `DeliverableAcceptanceServiceTest` (materialización idempotente, presentar, aceptar, rechazar con motivo, reabrir, sin línea base)
+- [x] T014 `DeliverableAcceptanceService` y sincronización de `eje-incidentes-aceptacion`
+- [x] T015 `AcceptanceDecisionRequest`, `ProjectDeliverableController`, vista `execution/deliverables`
 
 ## US3 – Incidentes (P2)
 - [ ] T016 [P] Tests `IncidentServiceTest` (resolver exige texto, reabrir con historial, crítico abierto bloquea el entregable)

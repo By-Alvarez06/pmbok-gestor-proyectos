@@ -12,6 +12,7 @@ use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
+use App\Http\Controllers\ProjectDeliverableController;
 use App\Http\Controllers\ProjectExecutionController;
 use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectPlanController;
@@ -75,6 +76,10 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::post('/{project}/ejecucion/horas', [WorkEntryController::class, 'store'])->name('execution.entries.store');
         Route::put('/{project}/ejecucion/horas/{entry}', [WorkEntryController::class, 'update'])->name('execution.entries.update');
         Route::delete('/{project}/ejecucion/horas/{entry}', [WorkEntryController::class, 'destroy'])->name('execution.entries.destroy');
+        Route::get('/{project}/ejecucion/entregables', [ProjectDeliverableController::class, 'index'])->name('execution.deliverables.index');
+        Route::patch('/{project}/ejecucion/entregables/{deliverable}/presentar', [ProjectDeliverableController::class, 'present'])->name('execution.deliverables.present');
+        Route::patch('/{project}/ejecucion/entregables/{deliverable}/decision', [ProjectDeliverableController::class, 'decide'])->name('execution.deliverables.decide');
+        Route::patch('/{project}/ejecucion/entregables/{deliverable}/reabrir', [ProjectDeliverableController::class, 'reopen'])->name('execution.deliverables.reopen');
 
         Route::get('/{project}/interesados', [StakeholderController::class, 'index'])->name('stakeholders.index');
         Route::get('/{project}/interesados/crear', [StakeholderController::class, 'create'])->name('stakeholders.create');

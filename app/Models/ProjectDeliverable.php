@@ -54,6 +54,18 @@ class ProjectDeliverable extends Model
     }
 
     /**
+     * Última decisión registrada (presentado, aceptado, rechazado o reabierto).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function lastDecision(): ?array
+    {
+        $decisions = $this->decisions;
+
+        return $decisions === [] ? null : $decisions[array_key_last($decisions)];
+    }
+
+    /**
      * @return BelongsTo<Project, $this>
      */
     public function project(): BelongsTo

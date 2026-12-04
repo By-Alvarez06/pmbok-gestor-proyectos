@@ -54,6 +54,20 @@ final class BaselineService
         return is_array($team) ? array_values(array_filter($team, 'is_array')) : [];
     }
 
+    /**
+     * Criterios de calidad y aceptación congelados con el resto del plan.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function quality(Project $project): array
+    {
+        $snapshot = $project->closedPhaseSnapshots()['planificacion'] ?? null;
+        $plan = is_array($snapshot) && is_array($snapshot['artifacts']['plan'] ?? null) ? $snapshot['artifacts']['plan'] : [];
+        $quality = $plan['quality'] ?? [];
+
+        return is_array($quality) ? array_values(array_filter($quality, 'is_array')) : [];
+    }
+
     public function costTotal(Project $project): float
     {
         $cost = $this->current($project)['cost'] ?? null;
