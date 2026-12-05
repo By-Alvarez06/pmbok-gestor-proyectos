@@ -30,8 +30,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T019 `LessonConsolidationService`, `LessonLearnedService::setShared`, `ConfirmConsolidationRequest`, `LessonConsolidationController`, rutas y vista `closure/lessons`; `LessonRequest` acepta `shared`; `LessonLearnedController` y `ProjectDeliverableController` pasan de `editExecution` a `editLessons`/`editDeliverables` (también el cálculo de `canEdit` en sus vistas)
 
 ## US4 – Aprobación del cierre y archivo (P1)
-- [ ] T020 [P] Tests `ClosureSnapshotTest`, `ClosurePhaseWorkflowTest` (flujo completo hasta archivar; no se puede solicitar ni aprobar con condiciones incumplidas; condición que se rompe entre solicitud y aprobación; rechazo del cierre; solo lectura tras archivar; el proyecto archivado sigue en el CMI; retroceso desde `Cierre` conserva informe y lecciones e invalida la consolidación) y `ClosureMigrationTest`
-- [ ] T021 `ClosureSnapshot` etiquetado; migración `000018` que recalcula proyectos en `Cierre`; resumen de cierre en la ficha del proyecto
+- [x] T020 [P] Tests `ClosureSnapshotTest`, `ClosurePhaseWorkflowTest` (flujo completo hasta archivar; no se puede solicitar ni aprobar con condiciones incumplidas; condición que se rompe entre solicitud y aprobación; rechazo del cierre; solo lectura tras archivar; el proyecto archivado sigue en el CMI; retroceso desde `Cierre` conserva informe y lecciones e invalida la consolidación) y `ClosureMigrationTest`
+- [x] T021 `ClosureSnapshot` etiquetado; migración `000018` que recalcula proyectos en `Cierre`; resumen de cierre en la ficha del proyecto
 
 ## US5 – Biblioteca de lecciones (P2)
 - [ ] T022 [P] Tests `LessonLibraryServiceTest` (gerente solo `shared` y archivados; Superadmin todas de archivados; filtros por categoría, dominio y texto; proyecto retrocedido desaparece) y `LessonLibraryTest` de integración
