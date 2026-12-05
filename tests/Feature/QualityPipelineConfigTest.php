@@ -59,7 +59,7 @@ it('define el flujo de CI en GitHub Actions con etapas ordenadas y Quality Gate 
         ->and($workflow)->toContain('SonarSource/sonarqube-quality-gate-action')
         ->and($workflow)->toContain('node --test .github/scripts/format-pr-comment.test.mjs')
         ->and($workflow)->toContain('pr-comment:')
-        ->and($workflow)->toContain('needs: [static-analysis, tests, quality-gate]')
+        ->and($workflow)->toContain('needs: [static-analysis, tests, quality-gate, observability]')
         ->and($workflow)->toContain("if: always() && github.event_name == 'pull_request'")
         ->and($workflow)->toContain('format-pr-comment.mjs');
 

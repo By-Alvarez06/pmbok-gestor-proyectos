@@ -107,7 +107,7 @@ jobs:
         run: npm ci && npm run build
 
       - name: Ejecutar pruebas unitarias del comentario de PR
-        run: node --test .github/scripts/format-pr-comment.test.mjs
+        run: node --test .github/scripts/format-pr-comment.test.mjs .github/scripts/collect-metrics.test.mjs
 
       - name: Ejecutar pruebas Pest con cobertura mínima 80 %
         env:
@@ -220,9 +220,91 @@ jobs:
             echo "sonar_url=${url}"
           } >> "$GITHUB_OUTPUT"
 
+  observability:
+    name: Observabilidad (prueba de carga corta)
+    needs: tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      summary: ${{ steps.summary.outputs.summary }}
+      reason: ${{ steps.summary.outputs.reason }}
+    env:
+      METRICS_TOKEN: token-efimero-ci
+      COMPOSE_PROFILES: observability
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mongodb
+          tools: composer:v2
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Preparar la aplicación para el entorno temporal
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress --no-dev
+          npm ci && npm run build
+          cp .env.example .env
+          php artisan key:generate --force
+          chmod -R a+rwX storage bootstrap/cache
+
+      - name: Levantar el entorno temporal (aplicación, MongoDB, Prometheus y Grafana)
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 40); do
+            curl -fsS http://localhost:8000/health > /dev/null && break
+            sleep 3
+          done
+          docker compose exec -T app php artisan migrate --force
+
+      - name: Ejecutar la prueba de carga corta
+        run: DURATION=20 CONCURRENCY=4 ./observability/load-test.sh
+
+      - name: Recoger las métricas desde Prometheus
+        run: |
+          sleep 12
+          node .github/scripts/collect-metrics.mjs --url http://localhost:9090 --window 1m --out metrics-summary.json
+
+      - name: Preparar el resumen para el comentario del PR
+        id: summary
+        if: always()
+        run: |
+          if [ -f metrics-summary.json ]; then
+            echo "summary=$(jq -c . metrics-summary.json)" >> "$GITHUB_OUTPUT"
+          else
+            echo "reason=No se pudieron recoger las métricas (el entorno temporal no respondió)." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar resumen y panel como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: observability-report
+          path: |
+            metrics-summary.json
+            observability/grafana/dashboards/pmbok-app.json
+            observability/thresholds.json
+          if-no-files-found: warn
+
+      - name: Destruir el entorno temporal
+        if: always()
+        run: docker compose down -v
+
   pr-comment:
     name: Publicar resumen en el Pull Request
-    needs: [static-analysis, tests, quality-gate]
+    needs: [static-analysis, tests, quality-gate, observability]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -238,6 +320,10 @@ jobs:
           STATIC_RESULT: ${{ needs.static-analysis.result }}
           TESTS_RESULT: ${{ needs.tests.result }}
           QG_RESULT: ${{ needs.quality-gate.result }}
+          OBS_RESULT: ${{ needs.observability.result }}
+          OBS_SUMMARY: ${{ needs.observability.outputs.summary }}
+          OBS_REASON: ${{ needs.observability.outputs.reason }}
+          GRAFANA_URL: ${{ vars.GRAFANA_URL }}
           TESTS_TOTAL: ${{ needs.tests.outputs.tests_total }}
           TESTS_PASSED: ${{ needs.tests.outputs.tests_passed }}
           TESTS_FAILED: ${{ needs.tests.outputs.tests_failed }}
@@ -259,6 +345,11 @@ jobs:
               coveragePct: process.env.COVERAGE_PCT,
               sonarUrl: process.env.SONAR_URL,
               workflowUrl: process.env.WORKFLOW_URL,
+              observabilityResult: process.env.OBS_RESULT,
+              observabilitySummary: process.env.OBS_SUMMARY || undefined,
+              observabilityReason: process.env.OBS_REASON,
+              dashboardUrl: process.env.GRAFANA_URL,
+              artifactUrl: process.env.WORKFLOW_URL,
             });
 
             const { owner, repo } = context.repo;

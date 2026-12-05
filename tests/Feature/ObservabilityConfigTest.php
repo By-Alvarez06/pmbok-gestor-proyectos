@@ -48,3 +48,15 @@ it('define el perfil de monitoreo en Docker Compose sin levantarlo por defecto',
         ->and(substr_count($compose, 'profiles: ["observability"]'))->toBe(2)
         ->and($compose)->toContain('METRICS_TOKEN');
 });
+
+it('integra la medición en el pipeline y en el comentario del Pull Request', function (): void {
+    $workflow = (string) file_get_contents(base_path('.github/workflows/ci.yml'));
+
+    expect($workflow)->toContain('observability:')
+        ->and($workflow)->toContain('./observability/load-test.sh')
+        ->and($workflow)->toContain('collect-metrics.mjs')
+        ->and($workflow)->toContain('docker compose down -v')
+        ->and($workflow)->toContain('observability-report')
+        ->and($workflow)->toContain('needs: [static-analysis, tests, quality-gate, observability]')
+        ->and($workflow)->toContain('observabilitySummary: process.env.OBS_SUMMARY');
+});
