@@ -28,6 +28,13 @@ trait RefreshesMongoDatabase
         }
 
         $database = $connection->getDatabase();
+        if (! str_ends_with($database->getDatabaseName(), '_testing')) {
+            throw new \RuntimeException(sprintf(
+                'Las pruebas solo limpian bases terminadas en "_testing"; se recibió "%s". Revisa MONGODB_DATABASE en phpunit.xml.',
+                $database->getDatabaseName(),
+            ));
+        }
+
         foreach (['users', 'password_reset_tokens', 'audit_logs', 'projects', 'phase_deliverable_templates', 'phase_transitions', 'project_charters', 'stakeholders', 'project_plans', 'project_tasks', 'work_entries', 'incidents', 'project_deliverables', 'performance_measurements', 'change_requests', 'baseline_versions', 'risk_trackings', 'lessons_learned', 'closure_reports', 'lesson_consolidations', 'cmi_indicator_settings', 'sponsor_satisfactions', 'training_sessions', 'team_movements'] as $collection) {
             $database->selectCollection($collection)->deleteMany([]);
         }
