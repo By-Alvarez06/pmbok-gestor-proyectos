@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) and human developers continuing specs `012` in this repository.
 
-## Estado actual del proyecto (specs `001`–`011`)
+## Estado actual del proyecto (specs `001`–`012`)
 
 Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edición, desarrollado bajo **Spec-Driven Development (SDD)** con GitHub Spec Kit (`.specify/memory/constitution.md` v1.0.0) y el roadmap en `plan.md`.
 
@@ -20,7 +20,9 @@ Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edici
 
 11. **`011-observabilidad`** *(implementada)*: `/metrics` en formato Prometheus (`MetricsController`, token `METRICS_TOKEN`; sin token → 404) alimentado por el middleware `RecordRequestMetrics` y el registro `MetricsRegistry` (archivo JSON con `flock`, sin dependencias); perfil Docker `observability` con Prometheus y Grafana (`observability/`: panel y datasource provisionados, reglas de alerta, `thresholds.json`); `observability/load-test.sh`; `.github/scripts/collect-metrics.mjs`; job de CI `observability` en PR y fila ampliada del comentario (`formatObservability`). Guía en `docs/observabilidad.md`.
 
-**Próxima spec:** `012-ux-accesibilidad-entrega` (ver dependencias y prompts en `plan.md`).
+12. **`012-ux-accesibilidad-entrega`** *(implementada)*: auditoría automática de accesibilidad (`tests/Support/HtmlAudit.php`, `AccessibilityAuditTest`: recorre todas las rutas GET por rol y **falla si aparece una ruta sin auditar**; las excluidas se declaran con motivo en `AUDIT_EXCLUDED_ROUTES`), contraste verificado (`tests/Support/Contrast.php`; los bordes de campo usan `border-slate-500`, no `slate-400`), resumen de errores accesible (`resources/views/components/error-summary.blade.php`, incluido en el layout y enfocado desde `resources/js/app.js`), páginas de error 404/419/500/503, datos de demostración (`DemoPortfolioSeeder`, comando `php artisan demo:cargar [--fresh] [--force]`: 1 Superadmin, 3 gerentes y 5 proyectos `DEMO-*` con salud verde, ámbar, roja y archivada; en local `DatabaseSeeder` los carga solos) y documentación de entrega en `docs/` (`auditoria-ux`, `arquitectura`, `modelo-de-datos`, `guia-superadmin`, `guia-gerente`), verificada por `DocumentationTest` (rutas, comandos y colecciones citados deben existir). Si añades una pantalla GET, inclúyela en `auditTargets()`; si añades una colección, descríbela en `docs/modelo-de-datos.md`. La revisión manual de teclado, foco y lector de pantalla de `docs/auditoria-ux.md` sigue pendiente de una persona.
+
+**Próxima spec:** ninguna; el roadmap `001`–`012` está completo.
 
 ## Estructura principal y entorno local
 

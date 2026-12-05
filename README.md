@@ -4,7 +4,7 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 
 ---
 
-## 1. Estado actual del proyecto (specs implementadas `001`–`009` y `011`)
+## 1. Estado actual del proyecto (specs `001`–`012`)
 
 | Spec | Rama / Estado | Alcance implementado |
 |---|---|---|
@@ -17,6 +17,9 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 | `007-fase-ejecucion` | Implementada en `007-fase-ejecucion` | Tablero Kanban de tareas con botones «Mover a…» y avance (`/proyectos/{id}/ejecucion`), horas y costo real por tarea (`/ejecucion/horas`), incidentes con resolución (`/ejecucion/incidentes`) y presentación y aceptación de entregables por el cliente (`/ejecucion/entregables`). Los 3 entregables `eje-*` se sincronizan solos, el resumen se congela en la instantánea de `Ejecución` y `ExecutionMetricsService` deja avance y costo real listos para el valor ganado de la `008`. Editable en `Ejecución` y `Seguimiento y control`. |
 | `008-seguimiento-control` | Implementada en `008-seguimiento-control` | Valor ganado a una fecha de corte con semáforos de costo y cronograma (`/proyectos/{id}/seguimiento`) y mediciones guardadas; solicitudes de cambio de alcance, cronograma o costo que decide el Superadmin y crean versiones inmutables de la línea base (`/seguimiento/cambios`, `/seguimiento/lineas-base`); seguimiento de riesgos (`/seguimiento/riesgos`) y lecciones aprendidas (`/seguimiento/lecciones`). Los 2 entregables `seg-*` se sincronizan solos y el resumen se congela al pasar a `Cierre`. |
 | `009-fase-cierre` | Implementada en `009-fase-cierre` | Condiciones de cierre (entregables aceptados, sin cambios pendientes), informe final frente a las líneas base, consolidación de lecciones con marca de compartidas, aprobación del cierre por la PMO con archivo en solo lectura y biblioteca de lecciones de proyectos archivados (`/lecciones`). |
+| `010-cmi-completo` | Implementada en `010-cmi-completo` | Cuadro de mando integral en cuatro perspectivas con 13 indicadores (`/proyectos/{id}/cmi`), metas y umbrales configurables por el Superadmin (`/admin/cmi/indicadores`), tendencia, captura manual de satisfacción, capacitación y rotación, ranking de salud y presupuesto del portafolio (`/cmi`) y exportación a PDF y Excel. |
+| `011-observabilidad` | Implementada en `011-observabilidad` | Endpoint `/metrics` en formato Prometheus protegido por token, perfil Docker `observability` con Prometheus y Grafana, reglas de alerta, prueba de carga y job de CI con resultados en el comentario del PR. Ver [docs/observabilidad.md](docs/observabilidad.md). |
+| `012-ux-accesibilidad-entrega` | Implementada en `012-ux-accesibilidad-entrega` | Auditoría automática de accesibilidad en la suite de pruebas, evaluación de Nielsen y WCAG 2.2 AA ([docs/auditoria-ux.md](docs/auditoria-ux.md)), páginas de error y resumen de errores, datos de demostración con `demo:cargar` y documentación de entrega. |
 
 ---
 
@@ -60,7 +63,7 @@ docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan migrate:fresh -
 2. **Catálogo base PMBOK 7** (`PhaseDeliverableTemplateSeeder`):
    - `15` entregables distribuidos en las 5 fases (`Inicio`, `Planificación`, `Ejecución`, `Seguimiento y control`, `Cierre`) vinculados a los 8 dominios de desempeño del PMBOK 7.ª edición.
    - Ejecutar `php artisan db:seed --force` nuevamente es idempotente y no duplica usuarios ni plantillas.
-3. **Demostración de Inicio** (`InitiationDemoSeeder`, **solo con `APP_ENV=local`**): gerentes `gerente.a@pmbok.local` y `gerente.b@pmbok.local` (contraseña `SEED_DEMO_PASSWORD`, por defecto `DemoGerente2026!`) y tres proyectos del gerente A en `Inicio`: `DEMO-INI-1` sin acta, `DEMO-INI-2` con acta lista para aprobación y `DEMO-INI-3` con acta aprobada.
+3. **Demostración del portafolio** (`DemoPortfolioSeeder`, **solo con `APP_ENV=local`** o con `php artisan demo:cargar`): tres gerentes `gerente.a@pmbok.local`, `gerente.b@pmbok.local` y `gerente.c@pmbok.local` (contraseña `SEED_DEMO_PASSWORD`, por defecto `DemoGerente2026!`) y cinco proyectos, descritos abajo.
 
 *(Nota sobre permisos en Docker Linux: usar `-u 1000:1000 -e HOME=/tmp` evita generar caches o artefactos propiedad de `root` en la carpeta del proyecto.)*
 
@@ -92,6 +95,8 @@ Expone SonarQube Community en `http://localhost:9000` respaldado por PostgreSQL.
 | Superadmin | `http://localhost:8000/admin/usuarios` | Alta, edición, cambio de rol y activación/desactivación de cuentas |
 | Superadmin | `http://localhost:8000/admin/proyectos/crear` | Registro de proyecto en `Inicio` con asignación de gerente activo `Administrador` |
 | Superadmin | `http://localhost:8000/admin/entregables` | Catálogo configurable de entregables por fase y dominios PMBOK 7 |
+| Superadmin | `http://localhost:8000/admin/cmi/indicadores` | Metas y umbrales de los 13 indicadores del CMI |
+| Autenticado | `http://localhost:8000/lecciones` | Biblioteca de lecciones de proyectos archivados |
 | Superadmin | `http://localhost:8000/admin/auditoria` | Consulta filtrable de la bitácora inmutable `audit_logs` |
 
 ### Flujo recomendado para probar manualmente
@@ -108,6 +113,32 @@ Expone SonarQube Community en `http://localhost:9000` respaldado por PostgreSQL.
    ```
 
 ---
+
+## 4.1 Demostración en un solo comando
+
+```bash
+# Recrea la base, carga el Superadmin, el catálogo y la demostración, e imprime las credenciales
+docker compose exec -T -u 1000:1000 -e HOME=/tmp app php artisan demo:cargar --fresh
+```
+
+Sin `--fresh` conserva los datos existentes y no duplica nada. En producción el comando se niega a ejecutarse salvo con `--force`.
+
+| Usuario | Rol | Contraseña por defecto |
+|---|---|---|
+| `admin@pmbok.local` | Superadmin | `CambioObligatorio2026!` |
+| `gerente.a@pmbok.local` | Administrador | `DemoGerente2026!` |
+| `gerente.b@pmbok.local` | Administrador | `DemoGerente2026!` |
+| `gerente.c@pmbok.local` | Administrador | `DemoGerente2026!` |
+
+| Proyecto | Gerente | Fase | Salud en el CMI |
+|---|---|---|---|
+| `DEMO-VERDE` | A | Ejecución | Verde |
+| `DEMO-AMBAR` | B | Seguimiento y control | Ámbar |
+| `DEMO-ROJO` | C | Planificación | Rojo |
+| `DEMO-INICIO` | A | Inicio (acta aprobada) | Verde |
+| `DEMO-ARCHIVO` | B | Cierre (archivado) | Archivado |
+
+Las fechas de la demostración son relativas al día de la carga, para que los semáforos sean estables. Guías de uso: [Superadmin](docs/guia-superadmin.md) y [gerente](docs/guia-gerente.md).
 
 ## 5. Comandos de calidad y pruebas
 
@@ -149,9 +180,9 @@ El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los prin
 | `007` | `007-fase-ejecucion` | Fase de Ejecución (Kanban, horas, costos reales, incidentes) — **implementada** | `006` |
 | `008` | `008-seguimiento-control` | Seguimiento, control (EVM) y solicitudes de cambio — **implementada** | `007` |
 | `009` | `009-fase-cierre` | Fase de Cierre e informe final — **implementada** | `008` |
-| `010` | `010-cmi-completo` | CMI completo (Balanced Scorecard y exportación PDF/Excel) | `005`, `008` |
-| `011` | `011-observabilidad` | Monitoreo con Prometheus y Grafana en CI/CD | `001`, `003` |
-| `012` | `012-ux-accesibilidad-entrega` | Auditoría UX/WCAG, seeders de demostración y entrega | `009`, `010`, `011` |
+| `010` | `010-cmi-completo` | CMI completo (Balanced Scorecard y exportación PDF/Excel) — **implementada** | `005`, `008` |
+| `011` | `011-observabilidad` | Monitoreo con Prometheus y Grafana en CI/CD — **implementada** | `001`, `003` |
+| `012` | `012-ux-accesibilidad-entrega` | Auditoría UX/WCAG, seeders de demostración y entrega — **implementada** | `009`, `010`, `011` |
 
 ### Ciclo de trabajo obligatorio por spec
 
@@ -179,12 +210,13 @@ El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los prin
 
 La observabilidad (métricas, panel, alertas y medición por PR) está documentada en [docs/observabilidad.md](docs/observabilidad.md).
 
-El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada `pull_request` hacia `main` y cada `push` a `main` en cuatro etapas encadenadas:
+El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada `pull_request` hacia `main` y cada `push` a `main` en cinco etapas encadenadas (la de observabilidad solo en pull requests):
 
 1. **`static-analysis`**: `composer install`, `npm ci && npm run build`, Pint (`--test`) y Larastan (`./vendor/bin/phpstan analyse --memory-limit=512M`).
 2. **`tests`** (`needs: static-analysis`, servicio `mongo:8.0`): `php artisan migrate --force`, `node --test .github/scripts/format-pr-comment.test.mjs` y Pest con PCOV (`--min=80`, generando `clover.xml` y `junit.xml`).
 3. **`quality-gate`** (`needs: tests`): exige `SONAR_TOKEN` y `SONAR_HOST_URL` en modo *fail-closed*, ejecuta `SonarSource/sonarqube-scan-action@v5` y evalúa el *Quality Gate* con `SonarSource/sonarqube-quality-gate-action`.
-4. **`pr-comment`** (`needs: [static-analysis, tests, quality-gate]`, `if: always() && github.event_name == 'pull_request'`): crea o actualiza de forma idempotente el único comentario consolidado en español usando el marcador `<!-- pmbok-quality-report -->`.
+4. **`observability`** (solo en PR): levanta un entorno temporal con Prometheus y Grafana, ejecuta una prueba de carga corta y comprueba los umbrales de latencia y errores.
+5. **`pr-comment`** (`needs: [static-analysis, tests, quality-gate]`, `if: always() && github.event_name == 'pull_request'`): crea o actualiza de forma idempotente el único comentario consolidado en español usando el marcador `<!-- pmbok-quality-report -->`.
 
 ### Configuración en GitHub
 
@@ -204,3 +236,12 @@ El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en ca
 - Roadmap de especificaciones y prompts por spec: [`plan.md`](plan.md)
 - Constitución del proyecto: [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
 - Guía técnica para el equipo y asistentes: [`CLAUDE.md`](CLAUDE.md)
+
+## Documentación de entrega
+
+- Arquitectura y diagramas: [`docs/arquitectura.md`](docs/arquitectura.md)
+- Modelo de datos: [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md)
+- Guía del Superadmin: [`docs/guia-superadmin.md`](docs/guia-superadmin.md)
+- Guía del gerente: [`docs/guia-gerente.md`](docs/guia-gerente.md)
+- Auditoría de UX y accesibilidad: [`docs/auditoria-ux.md`](docs/auditoria-ux.md)
+- Observabilidad: [`docs/observabilidad.md`](docs/observabilidad.md)
