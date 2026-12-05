@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\PhaseDeliverableTemplate;
 use App\Models\Project;
 use App\Models\User;
+use App\Observability\MetricsRegistry;
 use App\Policies\AuditLogPolicy;
 use App\Policies\PhaseDeliverableTemplatePolicy;
 use App\Policies\ProjectPolicy;
@@ -33,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(MetricsRegistry::class, static fn (): MetricsRegistry => new MetricsRegistry((string) config('observability.storage_path')));
+
         $this->app->tag([InitiationSnapshot::class, PlanningSnapshot::class, ExecutionSnapshot::class, ControlSnapshot::class, ClosureSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
 
         $this->app->when(PhaseEngineService::class)

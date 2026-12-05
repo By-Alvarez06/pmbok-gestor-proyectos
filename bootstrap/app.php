@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RecordRequestMetrics;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Foundation\Application;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'active.user' => EnsureUserIsActive::class,
         ]);
 
+        $middleware->append(RecordRequestMetrics::class);
         $middleware->redirectGuestsTo(static fn (): string => route('login'));
         $middleware->redirectUsersTo(static fn (): string => route('dashboard'));
     })
