@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Tras un envío con errores, el foco va al resumen para que el lector de pantalla y el teclado lo encuentren (WCAG 3.3.1).
+    const errorSummary = document.getElementById('resumen-errores');
+    if (errorSummary instanceof HTMLElement) {
+        errorSummary.focus();
+    }
+
     const triggers = document.querySelectorAll('[data-confirm-dialog]');
 
     triggers.forEach((button) => {

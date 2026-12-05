@@ -120,6 +120,8 @@
             </div>
         @endif
 
+        <x-error-summary />
+
         @yield('content')
     </main>
 

@@ -127,7 +127,12 @@ class DemoPortfolioSeeder extends Seeder
                 'cost' => ['items' => [['id' => 'bu1', 'name' => 'Desarrollo y pruebas', 'amount' => 30000.0]], 'total' => 30000.0],
             ],
             'plan' => [
-                'team' => [['id' => 't1', 'name' => 'Líder técnico'], ['id' => 't2', 'name' => 'Analista'], ['id' => 't3', 'name' => 'Desarrollador'], ['id' => 't4', 'name' => 'QA']],
+                'team' => [
+                    ['id' => 't1', 'name' => 'Líder técnico', 'role' => 'Líder técnico', 'allocation' => 100, 'cost_rate' => 25.0],
+                    ['id' => 't2', 'name' => 'Analista', 'role' => 'Analista funcional', 'allocation' => 100, 'cost_rate' => 20.0],
+                    ['id' => 't3', 'name' => 'Desarrollador', 'role' => 'Desarrollador', 'allocation' => 100, 'cost_rate' => 18.0],
+                    ['id' => 't4', 'name' => 'QA', 'role' => 'Aseguramiento de calidad', 'allocation' => 50, 'cost_rate' => 16.0],
+                ],
                 'risks' => [['id' => 'r1', 'description' => 'Retraso del proveedor de infraestructura', 'probability' => 4, 'impact' => 5, 'response' => 'Contratar respaldo', 'owner' => 'Líder técnico']],
                 'quality' => [['id' => 'qu1', 'deliverable' => 'Módulo de solicitudes', 'criterion' => 'Sin defectos críticos', 'acceptance_criteria' => 'Pruebas de aceptación firmadas']],
             ],
