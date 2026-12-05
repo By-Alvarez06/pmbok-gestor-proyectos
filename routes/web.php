@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BaselineVersionController;
 use App\Http\Controllers\ChangeRequestController;
+use App\Http\Controllers\ClosureReportController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
@@ -91,6 +92,8 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::patch('/{project}/ejecucion/incidentes/{incident}/reabrir', [IncidentController::class, 'reopen'])->name('execution.incidents.reopen');
         Route::delete('/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'destroy'])->name('execution.incidents.destroy');
         Route::get('/{project}/cierre', [ProjectClosureController::class, 'show'])->name('closure.show');
+        Route::get('/{project}/cierre/informe', [ClosureReportController::class, 'show'])->name('closure.report.show');
+        Route::post('/{project}/cierre/informe', [ClosureReportController::class, 'generate'])->name('closure.report.generate');
         Route::get('/{project}/seguimiento', [ProjectControlController::class, 'show'])->name('control.show');
         Route::post('/{project}/seguimiento/mediciones', [PerformanceMeasurementController::class, 'store'])->name('control.measurements.store');
         Route::get('/{project}/seguimiento/cambios', [ChangeRequestController::class, 'index'])->name('control.changes.index');

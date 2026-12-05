@@ -20,10 +20,10 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T013 `ProjectClosureController`, rutas, vista `closure/show` con subnavegación y enlace «Cierre» en la ficha y navegación; entregables aceptables en `Cierre` (`ProjectDeliverableController` y requests con `editDeliverables`)
 
 ## US2 – Informe final (P1)
-- [ ] T014 [P] Tests `ClosureReportBuilderTest` con los casos numéricos del contrato (presupuesto 12 000 / 15 000 / 14 000, CPI 1,07; 7 días de retraso; calidad `cumplido`, `no_cumplido`, `sin_entregable`; agregados y quitados frente a la v1; sin tareas; sin línea base)
-- [ ] T015 `ClosureReportBuilder`
-- [ ] T016 [P] Tests `ClosureReportServiceTest` (generar, regenerar incrementa `generation` y audita el valor anterior, bloqueos de fase, archivo y solicitud pendiente) y `ClosureReportTest` de integración
-- [ ] T017 `ClosureReportService`, `ClosureReportController`, rutas y vista `closure/report`
+- [x] T014 [P] Tests `ClosureReportBuilderTest` con los casos numéricos del contrato (presupuesto 12 000 / 15 000 / 14 000, CPI 1,07; 7 días de retraso; calidad `cumplido`, `no_cumplido`, `sin_entregable`; agregados y quitados frente a la v1; sin tareas; sin línea base)
+- [x] T015 `ClosureReportBuilder`
+- [x] T016 [P] Tests `ClosureReportServiceTest` (generar, regenerar incrementa `generation` y audita el valor anterior, bloqueos de fase, archivo y solicitud pendiente) y `ClosureReportTest` de integración
+- [x] T017 `ClosureReportService`, `ClosureReportController`, rutas y vista `closure/report`
 
 ## US3 – Consolidación de lecciones (P1)
 - [ ] T018 [P] Tests `LessonConsolidationServiceTest` (confirmar exige resumen y ≥ 1 lección, huella, invalidación por cambio, `setShared` auditado, bloqueos) y `LessonConsolidationTest` de integración
