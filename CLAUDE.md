@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) and human developers continuing specs `011`–`012` in this repository.
 
-## Estado actual del proyecto (specs `001`–`010`)
+## Estado actual del proyecto (specs `001`–`011`)
 
 Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edición, desarrollado bajo **Spec-Driven Development (SDD)** con GitHub Spec Kit (`.specify/memory/constitution.md` v1.0.0) y el roadmap en `plan.md`.
 
@@ -18,7 +18,9 @@ Proyecto académico (UTPL) de gestión de proyectos alineado al PMBOK 7.ª edici
 
 10. **`010-cmi-completo`** *(implementada)*: CMI en cuatro perspectivas (`/proyectos/{id}/cmi`, `ScorecardService`: 13 indicadores en `config/scorecard.php` — financiera `cpi`, `budget_deviation`, `eac_vs_bac`; cliente `deliverables_accepted`, `sponsor_satisfaction`, `client_incidents_open`; procesos `spi`, `milestones_met`, `changes_rejected_rate`, `high_risks_open`; aprendizaje `lessons_count`, `training_hours`, `team_turnover`). El valor de CPI/SPI/EAC sale de `EarnedValueService` (paridad con la `008`); `ScorecardEvaluator` (puro) calcula semáforo (`IndicatorStatus`, con «Sin datos» que no pesa en la salud) y tendencia. Metas y umbrales los edita el Superadmin en `/admin/cmi/indicadores` (`cmi_indicator_settings`, `ScorecardSettingsService`, auditado, `ProjectPolicy::manageScorecard`). Captura manual del gerente (`editScorecardData`) de satisfacción, capacitación y movimientos de equipo (`sponsor_satisfactions`, `training_sessions`, `team_movements`, `ScorecardDataService`). Portafolio (`/cmi`, `PortfolioScorecardService`): ranking de salud de peor a mejor y presupuesto total (BAC) frente al ejecutado (AC). Exportación a PDF (dompdf) y Excel (openspout) con `ScorecardExportService` desde los mismos objetos que la vista (`/proyectos/{id}/cmi/exportar/{pdf|excel}`, `/cmi/exportar/{pdf|excel}`), auditada. La salud operativa de la `005` (`CmiService`) se conserva y se combina con el peor indicador. `CmiController` se reemplazó por `ScorecardController`.
 
-**Próximas specs:** `011-observabilidad` → `012-ux-accesibilidad-entrega` (ver dependencias y prompts en `plan.md`).
+11. **`011-observabilidad`** *(implementada)*: `/metrics` en formato Prometheus (`MetricsController`, token `METRICS_TOKEN`; sin token → 404) alimentado por el middleware `RecordRequestMetrics` y el registro `MetricsRegistry` (archivo JSON con `flock`, sin dependencias); perfil Docker `observability` con Prometheus y Grafana (`observability/`: panel y datasource provisionados, reglas de alerta, `thresholds.json`); `observability/load-test.sh`; `.github/scripts/collect-metrics.mjs`; job de CI `observability` en PR y fila ampliada del comentario (`formatObservability`). Guía en `docs/observabilidad.md`.
+
+**Próxima spec:** `012-ux-accesibilidad-entrega` (ver dependencias y prompts en `plan.md`).
 
 ## Estructura principal y entorno local
 

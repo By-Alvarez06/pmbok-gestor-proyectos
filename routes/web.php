@@ -17,6 +17,7 @@ use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LessonConsolidationController;
 use App\Http\Controllers\LessonLearnedController;
 use App\Http\Controllers\LessonLibraryController;
+use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PerformanceMeasurementController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
@@ -38,6 +39,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [StatusController::class, 'show'])->name('status.home');
 Route::get('/estado', [StatusController::class, 'show'])->name('status.show');
 Route::get('/health', [StatusController::class, 'health'])->name('status.health');
+Route::get('/metrics', [MetricsController::class, 'show'])->name('metrics');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');

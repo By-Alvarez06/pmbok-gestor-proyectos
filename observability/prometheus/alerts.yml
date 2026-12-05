@@ -1,0 +1,39 @@
+# Umbrales sincronizados con observability/thresholds.json (los verifica una prueba automática).
+groups:
+  - name: pmbok-app
+    rules:
+      - alert: TasaDeErroresAlta
+        expr: 100 * sum(rate(app_http_requests_total{status="5xx"}[5m])) / sum(rate(app_http_requests_total[5m])) > 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tasa de errores superior al 5 %"
+          description: "Más del 5 % de las peticiones terminaron con error 5xx durante los últimos 5 minutos."
+
+      - alert: LatenciaP95Alta
+        expr: histogram_quantile(0.95, sum by (le) (rate(app_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia p95 superior a 1 segundo"
+          description: "El percentil 95 de la latencia superó 1 segundo durante los últimos 5 minutos."
+
+      - alert: AplicacionNoDisponible
+        expr: up{job="pmbok-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "La aplicación no responde"
+          description: "Prometheus no puede leer las métricas de la aplicación desde hace más de 1 minuto."
+
+      - alert: BaseDeDatosNoDisponible
+        expr: app_mongodb_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "MongoDB no responde"
+          description: "La aplicación no puede conectar con MongoDB desde hace más de 2 minutos."

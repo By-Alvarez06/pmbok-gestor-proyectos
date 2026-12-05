@@ -77,6 +77,85 @@ function formatQualityGateRow(result, sonarUrl, workflowUrl) {
   return `| Quality Gate (SonarQube) | ❌ Fallido | No superado o servicio no disponible (${link}) |`;
 }
 
+function toNumber(value) {
+  const parsed = Number.parseFloat(String(value ?? ''));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseSummary(summary) {
+  if (typeof summary === 'string') {
+    try {
+      return JSON.parse(summary);
+    } catch {
+      return null;
+    }
+  }
+  return summary && typeof summary === 'object' ? summary : null;
+}
+
+function plain(text) {
+  return String(text ?? '').replace(/[|\r\n`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+function metricText(value, digits, unit) {
+  const number = toNumber(value);
+  return number === null ? 'Sin datos' : `${number.toFixed(digits)} ${unit}`;
+}
+
+function observabilityLink({ dashboardUrl, artifactUrl, workflowUrl }) {
+  const dashboard = sanitizeUrl(dashboardUrl);
+  if (dashboard) {
+    return `[Ver panel de monitoreo](${dashboard})`;
+  }
+  const artifact = sanitizeUrl(artifactUrl) || sanitizeUrl(workflowUrl);
+  return artifact ? `[Descargar resumen y panel (artefacto observability-report)](${artifact})` : 'Sin enlace disponible';
+}
+
+export function formatObservability(input = {}) {
+  if (input.observabilityResult === undefined && input.observabilitySummary === undefined) {
+    return { row: null, section: [] };
+  }
+
+  const summary = parseSummary(input.observabilitySummary);
+  if (input.observabilityResult === 'skipped' || input.observabilityResult === undefined && !summary) {
+    return { row: '| Observabilidad (carga corta) | ⏭️ Omitido | Bloqueado por etapa previa fallida |', section: [] };
+  }
+  if (!summary || input.observabilityResult === 'failure') {
+    const reason = plain(input.observabilityReason) || 'La medición no pudo ejecutarse; revisa el detalle de ejecución.';
+    return { row: `| Observabilidad (carga corta) | ⚠️ No disponible | ${reason} |`, section: [] };
+  }
+
+  const thresholds = summary.thresholds ?? {};
+  const p95 = metricText(summary.p95Seconds, 3, 's');
+  const errors = metricText(summary.errorRatePercent, 2, '%');
+  const rps = metricText(summary.requestsPerSecond, 1, 'req/s');
+  const memory = metricText(summary.memoryMb, 1, 'MB');
+  const failed = summary.status === 'fallido';
+  const icon = summary.status === 'ok' ? '✅ Aprobado' : failed ? '❌ Fallido' : '⚠️ Sin datos';
+  const link = observabilityLink(input);
+  const failures = Array.isArray(summary.failures) ? summary.failures.map(plain) : [];
+
+  const section = [
+    '',
+    '### Observabilidad (prueba de carga corta en entorno temporal)',
+    '',
+    '| Métrica | Valor | Umbral |',
+    '|---|---|---|',
+    `| Latencia p95 | ${p95} | ≤ ${toNumber(thresholds.p95_seconds) ?? 1} s |`,
+    `| Tasa de errores | ${errors} | ≤ ${toNumber(thresholds.error_rate_percent) ?? 5} % |`,
+    `| Peticiones por segundo | ${rps} | Informativo |`,
+    `| Memoria (pico por petición) | ${memory} | ${toNumber(thresholds.memory_mb) === null ? 'Informativo' : `≤ ${toNumber(thresholds.memory_mb)} MB`} |`,
+    '',
+    ...(failures.length > 0 ? failures.map((failure) => `- ❌ ${failure}`) : []),
+    link,
+  ];
+
+  return {
+    row: `| Observabilidad (carga corta) | ${icon} | p95 ${p95} · errores ${errors} · ${rps} · memoria ${memory} |`,
+    section,
+  };
+}
+
 function resolveIntegrationBanner({ staticAnalysisResult, testsResult, qualityGateResult }) {
   if (staticAnalysisResult === 'success' && testsResult === 'success' && qualityGateResult === 'success') {
     return '**Estado de integración:** Listo para revisión y fusión.';
@@ -105,6 +184,11 @@ export function formatPrComment(input = {}) {
     formatQualityGateRow(qualityGateResult, input.sonarUrl, input.workflowUrl),
   ];
 
+  const observability = formatObservability(input);
+  if (observability.row) {
+    rows.push(observability.row);
+  }
+
   const banner = resolveIntegrationBanner({
     staticAnalysisResult,
     testsResult,
@@ -120,5 +204,6 @@ export function formatPrComment(input = {}) {
     ...rows,
     '',
     banner,
+    ...observability.section,
   ].join('\n');
 }
