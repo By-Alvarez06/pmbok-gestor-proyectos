@@ -23,7 +23,7 @@
         <div role="alert" class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             <p class="font-semibold">Posible interesado duplicado.</p>
             <div class="mt-2 flex items-center gap-2">
-                <input id="confirm_duplicate" name="confirm_duplicate" type="checkbox" value="1" class="size-5 rounded border-slate-400">
+                <input id="confirm_duplicate" name="confirm_duplicate" type="checkbox" value="1" class="size-5 rounded border-slate-500">
                 <label for="confirm_duplicate" class="font-medium">Registrar de todos modos</label>
             </div>
         </div>
@@ -38,7 +38,7 @@
                 </label>
                 <select id="{{ $field }}" name="{{ $field }}"
                         @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950">
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950">
                     <option value="">Selecciona…</option>
                     @foreach (InfluenceLevel::cases() as $level)
                         <option value="{{ $level->value }}" @selected(old($field, $stakeholder?->{$field}?->value) === $level->value)>{{ $level->label() }}</option>

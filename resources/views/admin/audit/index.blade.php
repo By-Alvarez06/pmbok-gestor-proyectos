@@ -22,7 +22,7 @@
                     <select
                         id="actor_id"
                         name="actor_id"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todos los actores</option>
                         @foreach ($actors as $actorOption)
@@ -40,7 +40,7 @@
                     <select
                         id="action"
                         name="action"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todas las acciones</option>
                         @foreach ($knownActions as $actionOption)
@@ -58,7 +58,7 @@
                     <select
                         id="entity_type"
                         name="entity_type"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todas las entidades</option>
                         @foreach ($entityTypes as $entityKey => $entityLabel)
@@ -78,7 +78,7 @@
                         name="date_from"
                         type="date"
                         value="{{ $filters['date_from'] }}"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                 </div>
 
@@ -91,7 +91,7 @@
                         name="date_to"
                         type="date"
                         value="{{ $filters['date_to'] }}"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                 </div>
 

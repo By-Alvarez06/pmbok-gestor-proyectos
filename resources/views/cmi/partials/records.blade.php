@@ -1,5 +1,5 @@
 @php
-    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950';
+    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950';
     $canEdit = auth()->user()?->can('editScorecardData', $scorecard->project) ?? false;
 @endphp
 <section aria-labelledby="registros-titulo" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">

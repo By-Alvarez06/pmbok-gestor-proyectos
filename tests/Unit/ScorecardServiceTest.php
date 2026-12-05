@@ -137,6 +137,7 @@ it('marca «Sin datos» sin línea base, sin registros y antes de la ejecución'
         ->and(statusOf($scorecard, 'milestones_met'))->toBe(IndicatorStatus::SinDatos)
         ->and(statusOf($scorecard, 'changes_rejected_rate'))->toBe(IndicatorStatus::SinDatos)
         ->and(statusOf($scorecard, 'team_turnover'))->toBe(IndicatorStatus::SinDatos)
+        ->and(statusOf($scorecard, 'training_hours'))->toBe(IndicatorStatus::SinDatos)
         ->and($scorecard->budget)->toBeNull()
         ->and($scorecard->score())->not->toBeNull();
 

@@ -33,7 +33,7 @@
                     autocomplete="name"
                     required
                     @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('name')
                     <p id="name-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -57,7 +57,7 @@
                     spellcheck="false"
                     required
                     @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('email')
                     <p id="email-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -75,7 +75,7 @@
                     name="role"
                     required
                     @error('role') aria-invalid="true" aria-describedby="role-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                     @foreach ($roles as $roleOption)
                         <option value="{{ $roleOption->value }}" @selected(old('role', $managedUser->role->value) === $roleOption->value)>

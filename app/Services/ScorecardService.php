@@ -103,7 +103,7 @@ final class ScorecardService
             'changes_rejected_rate' => $this->rejectedRate($id),
             'high_risks_open' => (float) $this->highRisksOpen($id),
             'lessons_count' => (float) LessonLearned::query()->where('project_id', $id)->count(),
-            'training_hours' => round((float) TrainingSession::query()->where('project_id', $id)->sum('hours'), 2),
+            'training_hours' => TrainingSession::query()->where('project_id', $id)->exists() ? round((float) TrainingSession::query()->where('project_id', $id)->sum('hours'), 2) : null,
             'team_turnover' => $this->turnover($project),
             default => null,
         };

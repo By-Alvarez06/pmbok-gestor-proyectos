@@ -31,7 +31,7 @@
                     enterkeyhint="next"
                     required
                     @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('email')
                     <p id="email-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -54,7 +54,7 @@
                     required
                     aria-describedby="password-help @error('password') password-error @enderror"
                     @error('password') aria-invalid="true" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 <p id="password-help" class="mt-1 text-xs text-slate-700">Mínimo 8 caracteres.</p>
                 @error('password')
@@ -76,7 +76,7 @@
                     minlength="8"
                     enterkeyhint="done"
                     required
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
             </div>
 

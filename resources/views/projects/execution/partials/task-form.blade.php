@@ -1,5 +1,5 @@
 @php
-    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950';
+    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950';
     $currentSource = old('source', $editing && $editing->source_type ? $editing->source_type.':'.$editing->source_id : '');
     $currentAssignee = old('assignee_id', $editing?->assignee_id);
 @endphp

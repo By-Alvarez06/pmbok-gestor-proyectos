@@ -19,7 +19,7 @@
             <div>
                 <label for="mover-avance-{{ $task->getKey() }}" class="block text-xs font-semibold text-slate-900">Nuevo avance (0 a 99 %, opcional)</label>
                 <input id="mover-avance-{{ $task->getKey() }}" name="progress" type="number" min="0" max="99" inputmode="numeric"
-                       class="mt-1 min-h-10 w-24 rounded-lg border border-slate-400 bg-white px-2 py-1 text-sm text-slate-950">
+                       class="mt-1 min-h-10 w-24 rounded-lg border border-slate-500 bg-white px-2 py-1 text-sm text-slate-950">
             </div>
             <div class="flex flex-wrap gap-2">
                 @foreach ($statuses as $target)

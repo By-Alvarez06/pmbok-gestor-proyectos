@@ -3,7 +3,7 @@
 @section('title', 'Incidentes · '.$project->name.' | Gestor PMBOK')
 
 @php
-    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950';
+    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950';
     $actionLabels = ['creado' => 'Creado', 'resuelto' => 'Resuelto', 'reabierto' => 'Reabierto'];
     $priorityClass = [
         'critica' => 'border-rose-400 bg-rose-50 text-rose-900',
@@ -58,7 +58,7 @@
                             <h3 class="text-base font-semibold text-slate-950">{{ $incident->title }}</h3>
                             <div class="flex flex-wrap gap-2">
                                 <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {{ $priorityClass[$incident->priority->value] }}">Prioridad: {{ $incident->priority->label() }}</span>
-                                <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {{ $isOpen ? 'border-slate-400 bg-white text-slate-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900' }}">{{ $incident->status->label() }}</span>
+                                <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {{ $isOpen ? 'border-slate-500 bg-white text-slate-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900' }}">{{ $incident->status->label() }}</span>
                             </div>
                         </div>
 
