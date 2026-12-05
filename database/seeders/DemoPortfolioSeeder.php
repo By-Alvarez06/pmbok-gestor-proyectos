@@ -190,12 +190,17 @@ class DemoPortfolioSeeder extends Seeder
         ChangeRequest::query()->create(['project_id' => $id, 'type' => 'cronograma', 'title' => 'Adelantar el piloto', 'description' => 'Reducir un mes el piloto.', 'justification' => 'Evento institucional', 'impact' => ['scope' => 'Sin impacto', 'schedule' => 'Reduce', 'cost' => 'Aumenta'], 'changes' => [], 'status' => 'rechazada', 'decision' => null, 'submitted_at' => $this->today->subDays(6), 'created_by' => (string) $manager->getKey()]);
         RiskTracking::query()->create(['project_id' => $id, 'risk_id' => 'r1', 'source' => 'plan', 'description' => 'Retraso del proveedor de infraestructura', 'probability' => 4, 'impact' => 5, 'response' => 'Contratar respaldo', 'owner' => 'Líder técnico', 'status' => 'vigilado', 'trigger' => null, 'incident_id' => null, 'change_request_id' => null, 'history' => [], 'created_by' => (string) $manager->getKey()]);
 
-        $ev = 30000 * $progress / 100;
+        // Mediciones históricas coherentes entre sí: SPI = EV/PV y CPI = EV/AC valen $ratio.
         foreach ([[-12, 0.82], [-6, 0.9]] as [$offset, $ratio]) {
+            $bac = 30000.0;
+            $pv = 15000.0;
+            $ev = round($pv * $ratio, 2);
+            $ac = round($ev / $ratio, 2);
+            $eac = round($bac / $ratio, 2);
             PerformanceMeasurement::query()->create([
-                'project_id' => $id, 'cutoff_date' => $this->date($offset), 'baseline_version' => 1, 'bac' => 30000.0,
-                'pv' => 15000.0, 'ev' => round($ev * $ratio, 2), 'ac' => round($cost * 0.5, 2), 'cv' => 0.0, 'sv' => 0.0,
-                'cpi' => round($ratio, 4), 'spi' => round($ratio, 4), 'eac' => round(30000 / $ratio, 2), 'etc' => 0.0, 'vac' => 0.0,
+                'project_id' => $id, 'cutoff_date' => $this->date($offset), 'baseline_version' => 1, 'bac' => $bac,
+                'pv' => $pv, 'ev' => $ev, 'ac' => $ac, 'cv' => round($ev - $ac, 2), 'sv' => round($ev - $pv, 2),
+                'cpi' => round($ratio, 4), 'spi' => round($ratio, 4), 'eac' => $eac, 'etc' => round($eac - $ac, 2), 'vac' => round($bac - $eac, 2),
                 'cpi_status' => 'ambar', 'spi_status' => 'ambar', 'created_by' => (string) $manager->getKey(),
             ]);
         }
