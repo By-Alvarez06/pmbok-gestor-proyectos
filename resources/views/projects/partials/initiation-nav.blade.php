@@ -7,10 +7,11 @@
         'projects.plan.show' => 'Planificación',
         'projects.execution.show' => 'Ejecución',
         'projects.control.show' => 'Seguimiento',
+        'projects.closure.show' => 'Cierre',
         'projects.stakeholders.index' => 'Interesados ('.$project->stakeholders()->count().')',
     ] as $routeName => $label)
         @if (Route::has($routeName))
-            @php($active = match ($routeName) { 'projects.plan.show' => request()->routeIs('projects.plan.*'), 'projects.execution.show' => request()->routeIs('projects.execution.*'), 'projects.control.show' => request()->routeIs('projects.control.*'), default => request()->routeIs($routeName) })
+            @php($active = match ($routeName) { 'projects.plan.show' => request()->routeIs('projects.plan.*'), 'projects.execution.show' => request()->routeIs('projects.execution.*'), 'projects.control.show' => request()->routeIs('projects.control.*'), 'projects.closure.show' => request()->routeIs('projects.closure.*'), default => request()->routeIs($routeName) })
             <a href="{{ route($routeName, $project) }}"
                @if ($active) aria-current="page" @endif
                class="inline-flex min-h-10 items-center rounded-lg border px-3 py-1.5 font-semibold {{ $active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-100' }}">

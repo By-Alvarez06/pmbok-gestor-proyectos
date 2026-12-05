@@ -20,6 +20,7 @@ final class LessonLearnedService
         private readonly AuditService $auditService,
         private readonly ExecutionGuard $guard,
         private readonly ControlDeliverableSync $deliverableSync,
+        private readonly ClosureDeliverableSync $closureSync,
     ) {}
 
     /**
@@ -58,6 +59,7 @@ final class LessonLearnedService
 
         $this->audit($actor, 'lesson_learned.created', $lesson, null, $this->snapshot($lesson), $ipAddress);
         $this->deliverableSync->recalculate($project, $actor, 'leccion', $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
 
         return $lesson;
     }
@@ -79,6 +81,8 @@ final class LessonLearnedService
             $this->audit($actor, 'lesson_learned.updated', $lesson, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)), $ipAddress);
         }
 
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
+
         return $lesson;
     }
 
@@ -92,6 +96,7 @@ final class LessonLearnedService
 
         $this->audit($actor, 'lesson_learned.deleted', $lesson, $before, null, $ipAddress);
         $this->deliverableSync->recalculate($project, $actor, 'leccion', $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
     }
 
     private function assertBelongs(Project $project, LessonLearned $lesson): void

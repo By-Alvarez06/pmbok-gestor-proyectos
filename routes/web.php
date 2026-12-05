@@ -17,6 +17,7 @@ use App\Http\Controllers\LessonLearnedController;
 use App\Http\Controllers\PerformanceMeasurementController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
+use App\Http\Controllers\ProjectClosureController;
 use App\Http\Controllers\ProjectControlController;
 use App\Http\Controllers\ProjectDeliverableController;
 use App\Http\Controllers\ProjectExecutionController;
@@ -89,6 +90,7 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::patch('/{project}/ejecucion/incidentes/{incident}/resolver', [IncidentController::class, 'resolve'])->name('execution.incidents.resolve');
         Route::patch('/{project}/ejecucion/incidentes/{incident}/reabrir', [IncidentController::class, 'reopen'])->name('execution.incidents.reopen');
         Route::delete('/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'destroy'])->name('execution.incidents.destroy');
+        Route::get('/{project}/cierre', [ProjectClosureController::class, 'show'])->name('closure.show');
         Route::get('/{project}/seguimiento', [ProjectControlController::class, 'show'])->name('control.show');
         Route::post('/{project}/seguimiento/mediciones', [PerformanceMeasurementController::class, 'store'])->name('control.measurements.store');
         Route::get('/{project}/seguimiento/cambios', [ChangeRequestController::class, 'index'])->name('control.changes.index');

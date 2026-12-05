@@ -24,6 +24,7 @@ final class DeliverableAcceptanceService
         private readonly ExecutionGuard $guard,
         private readonly BaselineService $baseline,
         private readonly ExecutionDeliverableSync $deliverableSync,
+        private readonly ClosureDeliverableSync $closureSync,
     ) {}
 
     /**
@@ -182,6 +183,7 @@ final class DeliverableAcceptanceService
         );
 
         $this->deliverableSync->recalculate($project, $actor, 'ejecucion', $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'entregable', $ipAddress);
 
         return $deliverable;
     }

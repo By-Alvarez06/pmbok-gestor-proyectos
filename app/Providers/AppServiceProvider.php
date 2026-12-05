@@ -12,6 +12,7 @@ use App\Policies\AuditLogPolicy;
 use App\Policies\PhaseDeliverableTemplatePolicy;
 use App\Policies\ProjectPolicy;
 use App\Policies\UserPolicy;
+use App\Services\ClosureApprovalGuard;
 use App\Services\ControlSnapshot;
 use App\Services\ExecutionSnapshot;
 use App\Services\InitiationSnapshot;
@@ -37,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
             ->needs('$snapshotContributors')
             ->giveTagged(self::SNAPSHOT_CONTRIBUTORS_TAG);
 
-        $this->app->tag([], self::APPROVAL_GUARDS_TAG);
+        $this->app->tag([ClosureApprovalGuard::class], self::APPROVAL_GUARDS_TAG);
 
         $this->app->when(PhaseEngineService::class)
             ->needs('$approvalGuards')

@@ -36,3 +36,12 @@ function completeCurrentPhaseDeliverables(
         $project->refresh();
     }
 }
+
+/**
+ * @param  list<array<string, string>>  $scope
+ * @return array<string, mixed>
+ */
+function closureSnapshots(array $scope): array
+{
+    return ['planificacion' => ['artifacts' => ['baseline' => ['scope' => $scope, 'schedule' => [], 'cost' => ['items' => [], 'total' => 0.0]], 'plan' => ['quality' => []]]]];
+}

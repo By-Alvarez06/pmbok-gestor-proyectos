@@ -12,12 +12,12 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T007 `ClosureGuard` y `ExecutionGuard::assertWritableThroughClosure`; `DeliverableAcceptanceService` y `LessonLearnedService` pasan a usarla y la lista de entregables se materializa también en `Cierre`
 
 ## US1 – Condiciones de cierre (P1)
-- [ ] T008 [P] Tests `ClosureConditionsTest` (elemento sin entregable = pendiente; entregable presentado, en trabajo o rechazado incumple; alcance vacío cumple; solicitud pendiente incumple; informe y consolidación; riesgos solo aviso; huella de lecciones cambia con alta, edición, borrado y `shared`)
-- [ ] T009 `ClosureConditions` (solo modelos y `BaselineService`)
-- [ ] T010 [P] Tests `ClosureDeliverableSyncTest` (ambos `cie-*`, solo recalcula en `Cierre` activo, se invoca desde aceptación de entregables, cambios de lecciones y solicitudes de cambio) y `ClosureApprovalGuardTest` (rechaza con motivo listando condiciones, solo actúa en `Cierre`)
-- [ ] T011 `ClosureDeliverableSync` y `ClosureApprovalGuard` etiquetado; llamadas desde los servicios existentes
-- [ ] T012 [P] Tests de integración `ProjectClosureTest` (pantalla con estados en texto, `403` de otro gerente, Superadmin solo lectura, aceptar un entregable en `Cierre` cambia la condición)
-- [ ] T013 `ProjectClosureController`, rutas, vista `closure/show` con subnavegación y enlace «Cierre» en la ficha y navegación; entregables aceptables en `Cierre` (`ProjectDeliverableController` y requests con `editDeliverables`)
+- [x] T008 [P] Tests `ClosureConditionsTest` (elemento sin entregable = pendiente; entregable presentado, en trabajo o rechazado incumple; alcance vacío cumple; solicitud pendiente incumple; informe y consolidación; riesgos solo aviso; huella de lecciones cambia con alta, edición, borrado y `shared`)
+- [x] T009 `ClosureConditions` (solo modelos y `BaselineService`)
+- [x] T010 [P] Tests `ClosureDeliverableSyncTest` (ambos `cie-*`, solo recalcula en `Cierre` activo, se invoca desde aceptación de entregables, cambios de lecciones y solicitudes de cambio) y `ClosureApprovalGuardTest` (rechaza con motivo listando condiciones, solo actúa en `Cierre`)
+- [x] T011 `ClosureDeliverableSync` y `ClosureApprovalGuard` etiquetado; llamadas desde los servicios existentes
+- [x] T012 [P] Tests de integración `ProjectClosureTest` (pantalla con estados en texto, `403` de otro gerente, Superadmin solo lectura, aceptar un entregable en `Cierre` cambia la condición)
+- [x] T013 `ProjectClosureController`, rutas, vista `closure/show` con subnavegación y enlace «Cierre» en la ficha y navegación; entregables aceptables en `Cierre` (`ProjectDeliverableController` y requests con `editDeliverables`)
 
 ## US2 – Informe final (P1)
 - [ ] T014 [P] Tests `ClosureReportBuilderTest` con los casos numéricos del contrato (presupuesto 12 000 / 15 000 / 14 000, CPI 1,07; 7 días de retraso; calidad `cumplido`, `no_cumplido`, `sin_entregable`; agregados y quitados frente a la v1; sin tareas; sin línea base)

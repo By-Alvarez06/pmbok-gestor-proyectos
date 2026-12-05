@@ -6,10 +6,14 @@ use App\Enums\PhaseTransitionStatus;
 use App\Enums\ProjectPhase;
 use App\Enums\ProjectStatus;
 use App\Models\AuditLog;
+use App\Models\ClosureReport;
+use App\Models\LessonConsolidation;
+use App\Models\LessonLearned;
 use App\Models\PhaseDeliverableTemplate;
 use App\Models\PhaseTransition;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\ClosureConditions;
 use App\Services\PhaseEngineService;
 use Database\Seeders\PhaseDeliverableTemplateSeeder;
 use Tests\Concerns\RefreshesMongoDatabase;
@@ -133,6 +137,16 @@ it('ejecuta el flujo completo de fases desde Inicio hasta Cierre archivado con b
                     'evidence_note' => 'Completado para '.$phase->label(),
                 ])
                 ->assertRedirect('/proyectos/'.$project->getKey());
+        }
+
+        if ($phase === ProjectPhase::Cierre) {
+            // La barrera de cierre (spec 009) exige informe final y lecciones consolidadas.
+            ClosureReport::factory()->create(['project_id' => (string) $project->getKey()]);
+            LessonLearned::factory()->create(['project_id' => (string) $project->getKey()]);
+            LessonConsolidation::factory()->create([
+                'project_id' => (string) $project->getKey(),
+                'fingerprint' => app(ClosureConditions::class)->fingerprint($project),
+            ]);
         }
 
         $this->actingAs($manager)
