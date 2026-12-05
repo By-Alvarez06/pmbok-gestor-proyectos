@@ -107,7 +107,7 @@ Como gerente asignado, quiero registrar la satisfacción del sponsor, las horas 
 ### Functional Requirements
 
 - **FR-001**: El CMI de proyecto DEBE organizarse en cuatro perspectivas: financiera, cliente e interesados, procesos internos y aprendizaje y crecimiento.
-- **FR-002**: La perspectiva financiera DEBE incluir CPI, desviación del presupuesto (costo real frente al valor planificado) y EAC frente a BAC, calculados con los mismos valores que la spec 008.
+- **FR-002**: La perspectiva financiera DEBE incluir CPI, desviación del presupuesto (costo real frente al valor ganado sobre el presupuesto: `(AC − EV) / BAC`, positiva cuando se gasta más de lo que vale el trabajo hecho) y EAC frente a BAC, calculados con los mismos valores que la spec 008.
 - **FR-003**: La perspectiva de cliente e interesados DEBE incluir entregables aceptados, satisfacción del sponsor e incidentes del cliente abiertos.
 - **FR-004**: La perspectiva de procesos internos DEBE incluir SPI, hitos cumplidos, cambios aprobados y rechazados y riesgos altos abiertos.
 - **FR-005**: La perspectiva de aprendizaje y crecimiento DEBE incluir lecciones aprendidas, horas de capacitación y rotación del equipo.
