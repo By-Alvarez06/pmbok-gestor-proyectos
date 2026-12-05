@@ -26,8 +26,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T017 `ClosureReportService`, `ClosureReportController`, rutas y vista `closure/report`
 
 ## US3 – Consolidación de lecciones (P1)
-- [ ] T018 [P] Tests `LessonConsolidationServiceTest` (confirmar exige resumen y ≥ 1 lección, huella, invalidación por cambio, `setShared` auditado, bloqueos) y `LessonConsolidationTest` de integración
-- [ ] T019 `LessonConsolidationService`, `LessonLearnedService::setShared`, `ConfirmConsolidationRequest`, `LessonConsolidationController`, rutas y vista `closure/lessons`; `LessonRequest` acepta `shared`; `LessonLearnedController` y `ProjectDeliverableController` pasan de `editExecution` a `editLessons`/`editDeliverables` (también el cálculo de `canEdit` en sus vistas)
+- [x] T018 [P] Tests `LessonConsolidationServiceTest` (confirmar exige resumen y ≥ 1 lección, huella, invalidación por cambio, `setShared` auditado, bloqueos) y `LessonConsolidationTest` de integración
+- [x] T019 `LessonConsolidationService`, `LessonLearnedService::setShared`, `ConfirmConsolidationRequest`, `LessonConsolidationController`, rutas y vista `closure/lessons`; `LessonRequest` acepta `shared`; `LessonLearnedController` y `ProjectDeliverableController` pasan de `editExecution` a `editLessons`/`editDeliverables` (también el cálculo de `canEdit` en sus vistas)
 
 ## US4 – Aprobación del cierre y archivo (P1)
 - [ ] T020 [P] Tests `ClosureSnapshotTest`, `ClosurePhaseWorkflowTest` (flujo completo hasta archivar; no se puede solicitar ni aprobar con condiciones incumplidas; condición que se rompe entre solicitud y aprobación; rechazo del cierre; solo lectura tras archivar; el proyecto archivado sigue en el CMI; retroceso desde `Cierre` conserva informe y lecciones e invalida la consolidación) y `ClosureMigrationTest`

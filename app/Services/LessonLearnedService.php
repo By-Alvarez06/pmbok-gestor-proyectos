@@ -86,6 +86,23 @@ final class LessonLearnedService
         return $lesson;
     }
 
+    /** Marca o desmarca una lección como compartida con el portafolio (spec 009). */
+    public function setShared(User $actor, Project $project, LessonLearned $lesson, bool $shared, ?string $ipAddress = null): LessonLearned
+    {
+        $this->guard->assertWritableThroughClosure($project);
+        $this->assertBelongs($project, $lesson);
+
+        if ($lesson->shared === $shared) {
+            return $lesson;
+        }
+
+        $lesson->update(['shared' => $shared]);
+        $this->audit($actor, 'lesson_learned.updated', $lesson, ['shared' => ! $shared], ['shared' => $shared], $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
+
+        return $lesson->refresh();
+    }
+
     public function delete(User $actor, Project $project, LessonLearned $lesson, ?string $ipAddress = null): void
     {
         $this->guard->assertWritableThroughClosure($project);
@@ -144,11 +161,11 @@ final class LessonLearnedService
     }
 
     /**
-     * @return array{title: string, description: string, category: string, domain: string|null}
+     * @return array{title: string, description: string, category: string, domain: string|null, shared: bool}
      */
     private function snapshot(LessonLearned $lesson): array
     {
-        return ['title' => $lesson->title, 'description' => $lesson->description, 'category' => $lesson->category->value, 'domain' => $lesson->domain];
+        return ['title' => $lesson->title, 'description' => $lesson->description, 'category' => $lesson->category->value, 'domain' => $lesson->domain, 'shared' => $lesson->shared];
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Http\Controllers\ClosureReportController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\LessonConsolidationController;
 use App\Http\Controllers\LessonLearnedController;
 use App\Http\Controllers\PerformanceMeasurementController;
 use App\Http\Controllers\ProjectAccessController;
@@ -94,6 +95,9 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/{project}/cierre', [ProjectClosureController::class, 'show'])->name('closure.show');
         Route::get('/{project}/cierre/informe', [ClosureReportController::class, 'show'])->name('closure.report.show');
         Route::post('/{project}/cierre/informe', [ClosureReportController::class, 'generate'])->name('closure.report.generate');
+        Route::get('/{project}/cierre/lecciones', [LessonConsolidationController::class, 'show'])->name('closure.lessons.show');
+        Route::post('/{project}/cierre/lecciones/confirmar', [LessonConsolidationController::class, 'confirm'])->name('closure.lessons.confirm');
+        Route::patch('/{project}/cierre/lecciones/{lesson}/compartir', [LessonConsolidationController::class, 'share'])->name('closure.lessons.share');
         Route::get('/{project}/seguimiento', [ProjectControlController::class, 'show'])->name('control.show');
         Route::post('/{project}/seguimiento/mediciones', [PerformanceMeasurementController::class, 'store'])->name('control.measurements.store');
         Route::get('/{project}/seguimiento/cambios', [ChangeRequestController::class, 'index'])->name('control.changes.index');
