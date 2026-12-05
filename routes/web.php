@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LessonConsolidationController;
 use App\Http\Controllers\LessonLearnedController;
+use App\Http\Controllers\LessonLibraryController;
 use App\Http\Controllers\PerformanceMeasurementController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
@@ -58,6 +59,7 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
 
     Route::get('/panel', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/cmi', [CmiController::class, 'portfolio'])->name('cmi.portfolio');
+    Route::get('/lecciones', [LessonLibraryController::class, 'index'])->name('lessons.library');
 
     Route::prefix('proyectos')->name('projects.')->group(function (): void {
         Route::get('/', [ProjectAccessController::class, 'index'])->name('index');

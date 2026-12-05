@@ -34,8 +34,8 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T021 `ClosureSnapshot` etiquetado; migración `000018` que recalcula proyectos en `Cierre`; resumen de cierre en la ficha del proyecto
 
 ## US5 – Biblioteca de lecciones (P2)
-- [ ] T022 [P] Tests `LessonLibraryServiceTest` (gerente solo `shared` y archivados; Superadmin todas de archivados; filtros por categoría, dominio y texto; proyecto retrocedido desaparece) y `LessonLibraryTest` de integración
-- [ ] T023 `LessonLibraryService`, `LessonLibraryController`, ruta `/lecciones` y vista `lessons/library`; enlace en la navegación
+- [x] T022 [P] Tests `LessonLibraryServiceTest` (gerente solo `shared` y archivados; Superadmin todas de archivados; filtros por categoría, dominio y texto; proyecto retrocedido desaparece) y `LessonLibraryTest` de integración
+- [x] T023 `LessonLibraryService`, `LessonLibraryController`, ruta `/lecciones` y vista `lessons/library`; enlace en la navegación
 
 ## Polish
 - [ ] T024 Documentación (`CLAUDE.md`, `README.md`: «specs 001–009», contrato `PhaseApprovalGuard`), `npm run build`, Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador
