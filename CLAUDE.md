@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) and human developers continuing specs `011`–`012` in this repository.
+This file provides guidance to Claude Code (claude.ai/code) and human developers continuing specs `012` in this repository.
 
 ## Estado actual del proyecto (specs `001`–`011`)
 
