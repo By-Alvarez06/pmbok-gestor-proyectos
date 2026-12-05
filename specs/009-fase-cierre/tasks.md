@@ -38,6 +38,6 @@ Los tests de cada bloque se escriben y se ven fallar antes de su implementación
 - [x] T023 `LessonLibraryService`, `LessonLibraryController`, ruta `/lecciones` y vista `lessons/library`; enlace en la navegación
 
 ## Polish
-- [ ] T024 Documentación (`CLAUDE.md`, `README.md`: «specs 001–009», contrato `PhaseApprovalGuard`), `npm run build`, Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador
+- [x] T024 Documentación (`CLAUDE.md`, `README.md`: «specs 001–009», contrato `PhaseApprovalGuard`), `npm run build`, Pint, Larastan, Pest `--min=80`, revisión de accesibilidad con teclado en el navegador
 
 Commits sugeridos: `feat(009): base de cierre y barrera de aprobación`, `feat(009): condiciones de cierre`, `feat(009): informe final`, `feat(009): consolidación de lecciones`, `feat(009): aprobación del cierre y congelación`, `feat(009): biblioteca de lecciones`, `docs(009): ...`.
