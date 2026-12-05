@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use MongoDB\Laravel\Eloquent\Model;
+
+/**
+ * Registro de la spec 010 (CMI completo).
+ *
+ * @property string $project_id
+ * @property string $date
+ * @property string $description
+ * @property float $hours
+ * @property string|null $created_by
+ */
+class TrainingSession extends Model
+{
+    protected $connection = 'mongodb';
+
+    protected $table = 'training_sessions';
+
+    protected $fillable = ['project_id', 'date', 'description', 'hours', 'created_by'];
+}
