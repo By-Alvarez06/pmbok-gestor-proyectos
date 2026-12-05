@@ -28,7 +28,7 @@
                     <select
                         id="phase"
                         name="phase"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todas las fases</option>
                         @foreach ($phases as $phaseOption)
@@ -46,7 +46,7 @@
                     <select
                         id="required"
                         name="required"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todos</option>
                         <option value="yes" @selected($filters['required'] === 'yes')>Obligatorios</option>
@@ -61,7 +61,7 @@
                     <select
                         id="status"
                         name="status"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todos</option>
                         <option value="active" @selected($filters['status'] === 'active')>Activos</option>

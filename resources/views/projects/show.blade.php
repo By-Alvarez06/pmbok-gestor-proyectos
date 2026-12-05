@@ -15,7 +15,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 @if ($project->isArchived())
-                    <span class="inline-flex rounded-full border border-slate-400 bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-900">
+                    <span class="inline-flex rounded-full border border-slate-500 bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-900">
                         Archivado · Solo lectura
                     </span>
                 @elseif (! $canManage)
@@ -102,7 +102,7 @@
                                 name="summary"
                                 rows="3"
                                 @error('summary') aria-invalid="true" aria-describedby="summary-error" @enderror
-                                class="mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                                class="mt-1.5 block w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                             >{{ old('summary', $project->summary) }}</textarea>
                             @error('summary')
                                 <p id="summary-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -212,7 +212,7 @@
                                                 type="text"
                                                 value="{{ $item['evidence_note'] ?? '' }}"
                                                 placeholder="Ej. Acta aprobada v1.0 / Acta de comité"
-                                                class="mt-1 block min-h-10 w-full rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-sm text-slate-950"
+                                                class="mt-1 block min-h-10 w-full rounded-lg border border-slate-500 bg-white px-3 py-1.5 text-sm text-slate-950"
                                             >
                                         </div>
                                         <button type="submit"
@@ -256,7 +256,7 @@
                                     name="comment"
                                     rows="2"
                                     required
-                                    class="block w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                                    class="block w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                                 >{{ old('comment') }}</textarea>
                                 @error('comment')
                                     <p role="alert" class="text-xs font-medium text-rose-700">{{ $message }}</p>
@@ -277,7 +277,7 @@
                                     name="comment"
                                     rows="2"
                                     required
-                                    class="block w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                                    class="block w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                                 ></textarea>
                                 <button
                                     type="submit"
@@ -304,7 +304,7 @@
                                 rows="2"
                                 required
                                 @error('comment') aria-invalid="true" aria-describedby="transition_comment_error" @enderror
-                                class="mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2 text-sm text-slate-950"
+                                class="mt-1.5 block w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2 text-sm text-slate-950"
                             >{{ old('comment') }}</textarea>
                             @error('comment')
                                 <p id="transition_comment_error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">{{ $message }}</p>
@@ -331,7 +331,7 @@
                             name="comment"
                             rows="2"
                             required
-                            class="block w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                            class="block w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                         ></textarea>
                         <button
                             type="submit"

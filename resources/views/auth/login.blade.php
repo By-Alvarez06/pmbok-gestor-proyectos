@@ -30,7 +30,7 @@
                     enterkeyhint="next"
                     required
                     @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('email')
                     <p id="email-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -51,7 +51,7 @@
                     enterkeyhint="done"
                     required
                     @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('password')
                     <p id="password-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">

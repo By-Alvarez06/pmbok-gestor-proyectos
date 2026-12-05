@@ -3,7 +3,7 @@
 @section('title', 'Seguimiento y control · '.$project->name.' | Gestor PMBOK')
 
 @php
-    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950';
+    $control = 'mt-1.5 block w-full min-h-12 rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950';
     $money = static fn (?float $value): string => $value === null ? 'No calculable' : ($value < 0 ? '-$ ' : '$ ').number_format(abs($value), 2);
     $index = static fn (?float $value): string => $value === null ? 'No calculable' : number_format($value, 2);
     $day = $cutoff->format('Y-m-d');

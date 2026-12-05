@@ -34,7 +34,7 @@
                         autocapitalize="characters"
                         required
                         @error('code') aria-invalid="true" aria-describedby="code-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                     @error('code')
                         <p id="code-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -52,7 +52,7 @@
                         name="manager_id"
                         required
                         @error('manager_id') aria-invalid="true" aria-describedby="manager_id-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                         @foreach ($managers as $manager)
                             <option value="{{ $manager->getKey() }}" @selected(old('manager_id', $project->manager_id) === (string) $manager->getKey())>
@@ -79,7 +79,7 @@
                     value="{{ old('name', $project->name) }}"
                     required
                     @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('name')
                     <p id="name-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -99,7 +99,7 @@
                         type="date"
                         value="{{ old('planned_start_date', $project->planned_start_date?->format('Y-m-d')) }}"
                         @error('planned_start_date') aria-invalid="true" aria-describedby="planned_start_date-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                     @error('planned_start_date')
                         <p id="planned_start_date-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -120,7 +120,7 @@
                         min="0"
                         value="{{ old('planned_budget', $project->planned_budget) }}"
                         @error('planned_budget') aria-invalid="true" aria-describedby="planned_budget-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                     @error('planned_budget')
                         <p id="planned_budget-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -139,7 +139,7 @@
                     name="summary"
                     rows="3"
                     @error('summary') aria-invalid="true" aria-describedby="summary-error" @enderror
-                    class="mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >{{ old('summary', $project->summary) }}</textarea>
                 @error('summary')
                     <p id="summary-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">

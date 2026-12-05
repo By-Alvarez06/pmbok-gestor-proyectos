@@ -2,6 +2,9 @@
     @php
         $items = [];
         foreach ($errors->messages() as $field => $messages) {
+            if ($field === 'confirm_duplicate') {
+                continue;
+            }
             foreach (array_unique($messages) as $message) {
                 $items[] = ['field' => (string) $field, 'message' => $message];
             }

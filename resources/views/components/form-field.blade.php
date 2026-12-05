@@ -4,7 +4,7 @@
     $id ??= $name;
     $current = old($name, $value);
     $describedBy = trim(($hint ? $id.'-hint ' : '').($errors->has($name) ? $id.'-error' : ''));
-    $control = 'mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950 disabled:bg-slate-100 disabled:text-slate-800';
+    $control = 'mt-1.5 block w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950 disabled:bg-slate-100 disabled:text-slate-800';
 @endphp
 
 <div>

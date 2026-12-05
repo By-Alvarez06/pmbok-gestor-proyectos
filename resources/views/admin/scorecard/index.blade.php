@@ -29,7 +29,7 @@
                             <div>
                                 <label for="{{ $definition->key }}-{{ $field }}" class="block text-sm font-semibold text-slate-900">{{ $label }}</label>
                                 <input id="{{ $definition->key }}-{{ $field }}" name="{{ $field }}" type="number" step="any" value="{{ old($field, $definition->{$field}) }}"
-                                       class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                                       class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                                        @if ($errors->has($field) && old('_key', request()->route('key')) !== null) aria-invalid="true" @endif>
                             </div>
                         @endforeach

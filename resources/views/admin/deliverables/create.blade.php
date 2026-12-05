@@ -28,7 +28,7 @@
                         autocapitalize="none"
                         required
                         @error('code') aria-invalid="true" aria-describedby="code-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                     @error('code')
                         <p id="code-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -46,7 +46,7 @@
                         name="phase"
                         required
                         @error('phase') aria-invalid="true" aria-describedby="phase-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                         <option value="">Selecciona una fase</option>
                         @foreach ($phases as $phaseOption)
@@ -74,7 +74,7 @@
                     value="{{ old('name') }}"
                     required
                     @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
-                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >
                 @error('name')
                     <p id="name-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -92,7 +92,7 @@
                     name="description"
                     rows="3"
                     @error('description') aria-invalid="true" aria-describedby="description-error" @enderror
-                    class="mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                    class="mt-1.5 block w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                 >{{ old('description') }}</textarea>
                 @error('description')
                     <p id="description-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -115,7 +115,7 @@
                                 type="checkbox"
                                 value="{{ $domainOption->value }}"
                                 @checked(in_array($domainOption->value, $selectedDomains, true))
-                                class="h-4 w-4 rounded border-slate-400"
+                                class="h-4 w-4 rounded border-slate-500"
                             >
                             <span>{{ $domainOption->label() }}</span>
                         </label>
@@ -142,7 +142,7 @@
                         value="{{ old('sort_order', 1) }}"
                         required
                         @error('sort_order') aria-invalid="true" aria-describedby="sort_order-error" @enderror
-                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950"
+                        class="mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950"
                     >
                     @error('sort_order')
                         <p id="sort_order-error" role="alert" class="mt-1.5 text-sm font-medium text-rose-700">
@@ -159,7 +159,7 @@
                             type="checkbox"
                             value="1"
                             @checked(old('is_required', '1') === '1' || old('is_required') === true)
-                            class="h-4 w-4 rounded border-slate-400"
+                            class="h-4 w-4 rounded border-slate-500"
                         >
                         <span>Obligatorio para aprobar el paso de fase</span>
                     </label>

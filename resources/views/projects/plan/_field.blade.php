@@ -5,7 +5,7 @@
     $required = $field['required'];
     $hint = $field['hint'] ?? null;
     $describedBy = trim(($hint ? $id.'-hint ' : '').($errors->has($name) ? $id.'-error' : ''));
-    $control = 'mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2.5 text-base text-slate-950 min-h-12';
+    $control = 'mt-1.5 block w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-950 min-h-12';
 @endphp
 
 @if (in_array($field['type'], ['text', 'textarea', 'number', 'date'], true))
@@ -32,7 +32,7 @@
     <div>
         <input type="hidden" name="{{ $name }}" value="0">
         <div class="flex items-center gap-2">
-            <input id="{{ $id }}" name="{{ $name }}" type="checkbox" value="1" class="size-5 rounded border-slate-400"
+            <input id="{{ $id }}" name="{{ $name }}" type="checkbox" value="1" class="size-5 rounded border-slate-500"
                    @checked(filter_var($current, FILTER_VALIDATE_BOOLEAN))
                    @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif>
             <label for="{{ $id }}" class="text-sm font-semibold text-slate-900">{{ $field['label'] }}</label>
@@ -50,7 +50,7 @@
             <div class="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
                 @foreach ($field['options'] as $optionValue => $optionLabel)
                     <label class="inline-flex min-h-10 items-center gap-2 text-sm text-slate-900">
-                        <input type="checkbox" name="{{ $name }}[]" value="{{ $optionValue }}" class="size-5 rounded border-slate-400" @checked(in_array((string) $optionValue, $selected, true))>
+                        <input type="checkbox" name="{{ $name }}[]" value="{{ $optionValue }}" class="size-5 rounded border-slate-500" @checked(in_array((string) $optionValue, $selected, true))>
                         {{ $optionLabel }}
                     </label>
                 @endforeach

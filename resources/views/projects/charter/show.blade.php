@@ -163,7 +163,7 @@
                         <div class="mt-2 flex flex-wrap gap-4">
                             @foreach (['aprobar' => 'Aprobar el acta', 'devolver' => 'Devolver con observaciones'] as $option => $optionLabel)
                                 <label class="inline-flex min-h-11 items-center gap-2 text-sm text-slate-900">
-                                    <input type="radio" name="decision" value="{{ $option }}" @checked(old('decision') === $option) class="size-5 border-slate-400"
+                                    <input type="radio" name="decision" value="{{ $option }}" @checked(old('decision') === $option) class="size-5 border-slate-500"
                                            @error('decision') aria-invalid="true" aria-describedby="decision-error" @enderror>
                                     {{ $optionLabel }}
                                 </label>

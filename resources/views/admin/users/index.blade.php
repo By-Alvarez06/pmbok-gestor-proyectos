@@ -37,7 +37,7 @@
                         type="search"
                         value="{{ $filters['search'] }}"
                         placeholder="Ej. María o maria@pmbok.local"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2 text-sm text-slate-950"
                     >
                 </div>
 
@@ -48,7 +48,7 @@
                     <select
                         id="role"
                         name="role"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todos los roles</option>
                         @foreach ($roles as $roleOption)
@@ -66,7 +66,7 @@
                     <select
                         id="status"
                         name="status"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todos</option>
                         <option value="active" @selected($filters['status'] === 'active')>Activos</option>

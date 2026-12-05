@@ -44,7 +44,7 @@
                         type="search"
                         value="{{ $filters['search'] }}"
                         placeholder="Ej. PMBOK-301"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3.5 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2 text-sm text-slate-950"
                     >
                 </div>
 
@@ -55,7 +55,7 @@
                     <select
                         id="phase"
                         name="phase"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todas las fases</option>
                         @foreach ($phases as $phaseOption)
@@ -74,7 +74,7 @@
                         <select
                             id="manager_id"
                             name="manager_id"
-                            class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                            class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                         >
                             <option value="">Todos los gerentes</option>
                             @foreach ($managers as $managerOption)
@@ -93,7 +93,7 @@
                     <select
                         id="status"
                         name="status"
-                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-slate-950"
+                        class="mt-1.5 block min-h-11 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950"
                     >
                         <option value="">Todos</option>
                         @foreach ($statuses as $statusOption)
