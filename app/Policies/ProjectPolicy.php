@@ -113,6 +113,16 @@ final class ProjectPolicy
         return $actor->isActive() && $actor->isSuperadmin();
     }
 
+    public function manageScorecard(User $actor): bool
+    {
+        return $actor->isActive() && $actor->isSuperadmin();
+    }
+
+    public function editScorecardData(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project);
+    }
+
     public function reviewPhaseTransition(User $actor, Project $project): bool
     {
         return $actor->isActive()

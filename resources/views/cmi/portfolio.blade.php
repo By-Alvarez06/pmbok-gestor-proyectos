@@ -10,6 +10,11 @@
                 {{ $cmi->total }} {{ $cmi->total === 1 ? 'proyecto' : 'proyectos' }} ·
                 {{ count($cmi->alerts) }} con alertas · {{ $cmi->pendingTransitions }} {{ $cmi->pendingTransitions === 1 ? 'solicitud de paso pendiente' : 'solicitudes de paso pendientes' }}
             </p>
+            <p class="mt-3 flex flex-wrap gap-3 text-sm">
+                <a href="{{ route('cmi.portfolio.export', 'pdf') }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 font-semibold text-slate-900 hover:bg-slate-100">Exportar a PDF</a>
+                <a href="{{ route('cmi.portfolio.export', 'excel') }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 font-semibold text-slate-900 hover:bg-slate-100">Exportar a Excel</a>
+                <a href="{{ route('admin.scorecard.index') }}" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 font-semibold text-slate-900 hover:bg-slate-100">Configurar metas y umbrales</a>
+            </p>
         </div>
 
         @if ($cmi->total === 0)
@@ -76,6 +81,8 @@
                     </ul>
                 @endif
             </section>
+
+            @include('cmi.partials.portfolio-board', ['board' => $board])
         @endif
     </div>
 @endsection
