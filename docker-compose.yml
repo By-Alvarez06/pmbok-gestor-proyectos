@@ -12,6 +12,7 @@ services:
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017}
       MONGODB_DATABASE: ${MONGODB_DATABASE:-pmbok_gestor}
       MONGODB_TIMEOUT_MS: ${MONGODB_TIMEOUT_MS:-2000}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -44,6 +45,44 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    networks:
+      - pmbok-net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: pmbok-prometheus
+    profiles: ["observability"]
+    entrypoint: ["/bin/sh", "-c", "printf '%s' \"$$METRICS_TOKEN\" > /tmp/metrics_token && exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=15d"]
+    environment:
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - web
+    networks:
+      - pmbok-net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: pmbok-grafana
+    profiles: ["observability"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/pmbok-app.json
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
     networks:
       - pmbok-net
 
@@ -87,6 +126,8 @@ services:
 
 volumes:
   mongodb_data:
+  prometheus_data:
+  grafana_data:
   sonarqube_db:
   sonarqube_data:
   sonarqube_extensions:
