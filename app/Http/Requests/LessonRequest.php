@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Lección aprendida (spec 008, FR-009). Se escribe con `editExecution`: Ejecución y Seguimiento y control.
+ * Lección aprendida (spec 008, FR-009). Se escribe con `editLessons`: Ejecución, Seguimiento y control y Cierre.
  */
 final class LessonRequest extends FormRequest
 {
@@ -20,7 +20,7 @@ final class LessonRequest extends FormRequest
         $project = $this->route('project');
 
         return $project instanceof Project
-            && ($this->user()?->can('editExecution', $project) ?? false);
+            && ($this->user()?->can('editLessons', $project) ?? false);
     }
 
     /**

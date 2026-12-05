@@ -17,7 +17,7 @@ final class ReopenDeliverableRequest extends FormRequest
         $project = $this->route('project');
 
         return $project instanceof Project
-            && ($this->user()?->can('editExecution', $project) ?? false);
+            && ($this->user()?->can('editDeliverables', $project) ?? false);
     }
 
     /**

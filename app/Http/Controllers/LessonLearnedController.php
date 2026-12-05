@@ -48,7 +48,7 @@ final class LessonLearnedController extends Controller
             'categories' => LessonCategory::cases(),
             'domains' => PerformanceDomain::cases(),
             'editing' => collect($all)->first(static fn (LessonLearned $lesson): bool => is_string($editId) && (string) $lesson->getKey() === $editId),
-            'canEdit' => $this->actor($request)->can('editExecution', $project) && ! $hasPending,
+            'canEdit' => $this->actor($request)->can('editLessons', $project) && ! $hasPending,
             'hasPendingTransition' => $hasPending,
         ]);
     }
@@ -79,7 +79,7 @@ final class LessonLearnedController extends Controller
 
     public function destroy(Request $request, Project $project, LessonLearned $lesson): RedirectResponse
     {
-        Gate::authorize('editExecution', $project);
+        Gate::authorize('editLessons', $project);
         abort_unless($lesson->project_id === (string) $project->getKey(), 404);
 
         try {

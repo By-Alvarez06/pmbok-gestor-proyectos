@@ -10,13 +10,17 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BaselineVersionController;
 use App\Http\Controllers\ChangeRequestController;
+use App\Http\Controllers\ClosureReportController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\LessonConsolidationController;
 use App\Http\Controllers\LessonLearnedController;
+use App\Http\Controllers\LessonLibraryController;
 use App\Http\Controllers\PerformanceMeasurementController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectCharterController;
+use App\Http\Controllers\ProjectClosureController;
 use App\Http\Controllers\ProjectControlController;
 use App\Http\Controllers\ProjectDeliverableController;
 use App\Http\Controllers\ProjectExecutionController;
@@ -55,6 +59,7 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
 
     Route::get('/panel', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/cmi', [CmiController::class, 'portfolio'])->name('cmi.portfolio');
+    Route::get('/lecciones', [LessonLibraryController::class, 'index'])->name('lessons.library');
 
     Route::prefix('proyectos')->name('projects.')->group(function (): void {
         Route::get('/', [ProjectAccessController::class, 'index'])->name('index');
@@ -89,6 +94,12 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::patch('/{project}/ejecucion/incidentes/{incident}/resolver', [IncidentController::class, 'resolve'])->name('execution.incidents.resolve');
         Route::patch('/{project}/ejecucion/incidentes/{incident}/reabrir', [IncidentController::class, 'reopen'])->name('execution.incidents.reopen');
         Route::delete('/{project}/ejecucion/incidentes/{incident}', [IncidentController::class, 'destroy'])->name('execution.incidents.destroy');
+        Route::get('/{project}/cierre', [ProjectClosureController::class, 'show'])->name('closure.show');
+        Route::get('/{project}/cierre/informe', [ClosureReportController::class, 'show'])->name('closure.report.show');
+        Route::post('/{project}/cierre/informe', [ClosureReportController::class, 'generate'])->name('closure.report.generate');
+        Route::get('/{project}/cierre/lecciones', [LessonConsolidationController::class, 'show'])->name('closure.lessons.show');
+        Route::post('/{project}/cierre/lecciones/confirmar', [LessonConsolidationController::class, 'confirm'])->name('closure.lessons.confirm');
+        Route::patch('/{project}/cierre/lecciones/{lesson}/compartir', [LessonConsolidationController::class, 'share'])->name('closure.lessons.share');
         Route::get('/{project}/seguimiento', [ProjectControlController::class, 'show'])->name('control.show');
         Route::post('/{project}/seguimiento/mediciones', [PerformanceMeasurementController::class, 'store'])->name('control.measurements.store');
         Route::get('/{project}/seguimiento/cambios', [ChangeRequestController::class, 'index'])->name('control.changes.index');

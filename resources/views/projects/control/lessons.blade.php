@@ -28,7 +28,7 @@
         @if ($hasPendingTransition)
             <p role="status" class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Hay una solicitud de paso de fase pendiente de la PMO: las lecciones quedan en solo lectura hasta que se resuelva.</p>
         @elseif (! $canEdit)
-            <p role="status" class="rounded-lg border border-slate-300 bg-slate-100 px-4 py-3 text-sm text-slate-900">Las lecciones están en solo lectura (solo el gerente asignado las modifica, con el proyecto activo y en Ejecución o Seguimiento y control).</p>
+            <p role="status" class="rounded-lg border border-slate-300 bg-slate-100 px-4 py-3 text-sm text-slate-900">Las lecciones están en solo lectura (solo el gerente asignado las modifica, con el proyecto activo y en Ejecución, Seguimiento y control o Cierre).</p>
         @endif
 
         <section aria-labelledby="lista-titulo" class="space-y-3">

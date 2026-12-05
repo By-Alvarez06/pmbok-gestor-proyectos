@@ -20,6 +20,7 @@ final class LessonLearnedService
         private readonly AuditService $auditService,
         private readonly ExecutionGuard $guard,
         private readonly ControlDeliverableSync $deliverableSync,
+        private readonly ClosureDeliverableSync $closureSync,
     ) {}
 
     /**
@@ -47,7 +48,7 @@ final class LessonLearnedService
      */
     public function create(User $actor, Project $project, array $data, ?string $ipAddress = null): LessonLearned
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
 
         $lesson = LessonLearned::query()->create([
             'project_id' => (string) $project->getKey(),
@@ -58,6 +59,7 @@ final class LessonLearnedService
 
         $this->audit($actor, 'lesson_learned.created', $lesson, null, $this->snapshot($lesson), $ipAddress);
         $this->deliverableSync->recalculate($project, $actor, 'leccion', $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
 
         return $lesson;
     }
@@ -67,7 +69,7 @@ final class LessonLearnedService
      */
     public function update(User $actor, Project $project, LessonLearned $lesson, array $data, ?string $ipAddress = null): LessonLearned
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $lesson);
 
         $before = $this->snapshot($lesson);
@@ -79,12 +81,31 @@ final class LessonLearnedService
             $this->audit($actor, 'lesson_learned.updated', $lesson, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)), $ipAddress);
         }
 
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
+
         return $lesson;
+    }
+
+    /** Marca o desmarca una lección como compartida con el portafolio (spec 009). */
+    public function setShared(User $actor, Project $project, LessonLearned $lesson, bool $shared, ?string $ipAddress = null): LessonLearned
+    {
+        $this->guard->assertWritableThroughClosure($project);
+        $this->assertBelongs($project, $lesson);
+
+        if ($lesson->shared === $shared) {
+            return $lesson;
+        }
+
+        $lesson->update(['shared' => $shared]);
+        $this->audit($actor, 'lesson_learned.updated', $lesson, ['shared' => ! $shared], ['shared' => $shared], $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
+
+        return $lesson->refresh();
     }
 
     public function delete(User $actor, Project $project, LessonLearned $lesson, ?string $ipAddress = null): void
     {
-        $this->guard->assertWritable($project);
+        $this->guard->assertWritableThroughClosure($project);
         $this->assertBelongs($project, $lesson);
 
         $before = $this->snapshot($lesson);
@@ -92,6 +113,7 @@ final class LessonLearnedService
 
         $this->audit($actor, 'lesson_learned.deleted', $lesson, $before, null, $ipAddress);
         $this->deliverableSync->recalculate($project, $actor, 'leccion', $ipAddress);
+        $this->closureSync->recalculate($project, $actor, 'leccion', $ipAddress);
     }
 
     private function assertBelongs(Project $project, LessonLearned $lesson): void
@@ -139,11 +161,11 @@ final class LessonLearnedService
     }
 
     /**
-     * @return array{title: string, description: string, category: string, domain: string|null}
+     * @return array{title: string, description: string, category: string, domain: string|null, shared: bool}
      */
     private function snapshot(LessonLearned $lesson): array
     {
-        return ['title' => $lesson->title, 'description' => $lesson->description, 'category' => $lesson->category->value, 'domain' => $lesson->domain];
+        return ['title' => $lesson->title, 'description' => $lesson->description, 'category' => $lesson->category->value, 'domain' => $lesson->domain, 'shared' => $lesson->shared];
     }
 
     /**

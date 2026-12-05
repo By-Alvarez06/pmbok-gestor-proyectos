@@ -410,6 +410,20 @@
                                     {{ count($control['lessons'] ?? []) }} lecciones
                                 </p>
                             @endif
+                            @if (array_key_exists('summary', $snap['artifacts'] ?? []) && array_key_exists('report', $snap['artifacts']))
+                                @php($closure = $snap['artifacts'])
+                                <p class="text-xs text-slate-800">
+                                    <span class="font-semibold">Resumen de cierre:</span>
+                                    @if ($closure['report'])
+                                        informe final generación {{ $closure['report']['generation'] }} ·
+                                    @else
+                                        sin informe final ·
+                                    @endif
+                                    {{ count($closure['lessons'] ?? []) }} lecciones
+                                    ({{ count(array_filter($closure['lessons'] ?? [], static fn (array $lesson): bool => ! empty($lesson['shared']))) }} compartidas con el portafolio)
+                                    @if (! empty($closure['summary']['text'])) · «{{ $closure['summary']['text'] }}» @endif
+                                </p>
+                            @endif
                             @if (! empty($snap['deliverables']) && is_array($snap['deliverables']))
                                 <ul class="list-disc space-y-1 pl-5 text-xs text-slate-800">
                                     @foreach ($snap['deliverables'] as $snapDeliverable)

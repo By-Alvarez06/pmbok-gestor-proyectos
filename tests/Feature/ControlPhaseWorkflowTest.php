@@ -65,10 +65,11 @@ it('lleva un proyecto de Seguimiento y control a Cierre con datos reales y conge
 
     $this->actingAs($manager)->get($base)->assertSee('Resumen de seguimiento y control')->assertSee('2 versiones de línea base')->assertSee('1 lecciones');
 
-    // En Cierre las escrituras de control son 403 (las lecciones también) y tras archivar siguen siéndolo
+    // En Cierre las escrituras de control son 403; las lecciones se mantienen (spec 009) hasta archivar
     $this->actingAs($manager)->post($base.'/seguimiento/mediciones', ['cutoff_date' => '2026-11-06'])->assertForbidden();
-    $this->actingAs($manager)->post($base.'/seguimiento/lecciones', ['title' => 'Tarde', 'description' => 'x', 'category' => 'funciono'])->assertForbidden();
+    $this->actingAs($manager)->post($base.'/seguimiento/lecciones', ['title' => 'Tarde', 'description' => 'x', 'category' => 'funciono'])->assertRedirect();
     $project->update(['status' => 'archivado']);
+    $this->actingAs($manager)->post($base.'/seguimiento/lecciones', ['title' => 'Archivada', 'description' => 'x', 'category' => 'funciono'])->assertForbidden();
     $this->actingAs($manager)->post($base.'/seguimiento/cambios', ['type' => 'costo', 'title' => 'T', 'description' => 'd', 'justification' => 'j'])->assertForbidden();
     $this->actingAs($manager)->get($base.'/seguimiento')->assertOk()->assertSee('solo lectura');
 });

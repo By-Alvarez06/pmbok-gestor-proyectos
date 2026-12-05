@@ -75,6 +75,23 @@ final class ProjectPolicy
             && $project->current_phase === ProjectPhase::SeguimientoControl;
     }
 
+    public function editClosure(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project)
+            && $project->current_phase === ProjectPhase::Cierre;
+    }
+
+    public function editDeliverables(User $actor, Project $project): bool
+    {
+        return $this->manage($actor, $project)
+            && in_array($project->current_phase, [ProjectPhase::Ejecucion, ProjectPhase::SeguimientoControl, ProjectPhase::Cierre], true);
+    }
+
+    public function editLessons(User $actor, Project $project): bool
+    {
+        return $this->editDeliverables($actor, $project);
+    }
+
     public function decideChange(User $actor, Project $project): bool
     {
         return $actor->isActive()

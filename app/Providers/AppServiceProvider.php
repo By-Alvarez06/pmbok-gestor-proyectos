@@ -12,6 +12,8 @@ use App\Policies\AuditLogPolicy;
 use App\Policies\PhaseDeliverableTemplatePolicy;
 use App\Policies\ProjectPolicy;
 use App\Policies\UserPolicy;
+use App\Services\ClosureApprovalGuard;
+use App\Services\ClosureSnapshot;
 use App\Services\ControlSnapshot;
 use App\Services\ExecutionSnapshot;
 use App\Services\InitiationSnapshot;
@@ -27,13 +29,21 @@ class AppServiceProvider extends ServiceProvider
 {
     public const string SNAPSHOT_CONTRIBUTORS_TAG = 'phase.snapshot_contributors';
 
+    public const string APPROVAL_GUARDS_TAG = 'phase.approval_guards';
+
     public function register(): void
     {
-        $this->app->tag([InitiationSnapshot::class, PlanningSnapshot::class, ExecutionSnapshot::class, ControlSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
+        $this->app->tag([InitiationSnapshot::class, PlanningSnapshot::class, ExecutionSnapshot::class, ControlSnapshot::class, ClosureSnapshot::class], self::SNAPSHOT_CONTRIBUTORS_TAG);
 
         $this->app->when(PhaseEngineService::class)
             ->needs('$snapshotContributors')
             ->giveTagged(self::SNAPSHOT_CONTRIBUTORS_TAG);
+
+        $this->app->tag([ClosureApprovalGuard::class], self::APPROVAL_GUARDS_TAG);
+
+        $this->app->when(PhaseEngineService::class)
+            ->needs('$approvalGuards')
+            ->giveTagged(self::APPROVAL_GUARDS_TAG);
     }
 
     public function boot(): void
