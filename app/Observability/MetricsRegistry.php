@@ -152,6 +152,6 @@ final class MetricsRegistry
     {
         ksort($labels);
 
-        return md5((string) json_encode($labels));
+        return hash('sha256', (string) json_encode($labels));
     }
 }
