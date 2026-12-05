@@ -4,7 +4,7 @@ Aplicación web académica (UTPL) para gestionar proyectos de desarrollo de soft
 
 ---
 
-## 1. Estado actual del proyecto (specs implementadas `001`–`009`)
+## 1. Estado actual del proyecto (specs implementadas `001`–`009` y `011`)
 
 | Spec | Rama / Estado | Alcance implementado |
 |---|---|---|
@@ -176,6 +176,8 @@ El roadmap completo y los prompts base están en [`plan.md`](plan.md) y los prin
 ---
 
 ## 7. Pipeline de CI/CD y protección de rama en GitHub
+
+La observabilidad (métricas, panel, alertas y medición por PR) está documentada en [docs/observabilidad.md](docs/observabilidad.md).
 
 El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada `pull_request` hacia `main` y cada `push` a `main` en cuatro etapas encadenadas:
 
