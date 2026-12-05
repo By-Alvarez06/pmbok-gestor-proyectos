@@ -16,3 +16,4 @@ storage/logs/*.log
 .phpunit.cache/
 .phpstan.cache/
 Thumbs.db
+/storage/framework/metrics.json
