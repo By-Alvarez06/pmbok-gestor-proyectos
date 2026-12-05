@@ -5,13 +5,13 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\PhaseDeliverableTemplateController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\ScorecardSettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BaselineVersionController;
 use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\ClosureReportController;
-use App\Http\Controllers\CmiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LessonConsolidationController;
@@ -28,6 +28,8 @@ use App\Http\Controllers\ProjectPhaseController;
 use App\Http\Controllers\ProjectPlanController;
 use App\Http\Controllers\ProjectTaskController;
 use App\Http\Controllers\RiskTrackingController;
+use App\Http\Controllers\ScorecardController;
+use App\Http\Controllers\ScorecardDataController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\WorkEntryController;
@@ -58,7 +60,11 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         ->name('logout');
 
     Route::get('/panel', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/cmi', [CmiController::class, 'portfolio'])->name('cmi.portfolio');
+    Route::get('/cmi', [ScorecardController::class, 'portfolio'])->name('cmi.portfolio');
+    Route::get('/cmi/exportar/{format}', [ScorecardController::class, 'exportPortfolio'])->whereIn('format', ['pdf', 'excel'])->name('cmi.portfolio.export');
+    Route::get('/admin/cmi/indicadores', [ScorecardSettingsController::class, 'index'])->name('admin.scorecard.index');
+    Route::put('/admin/cmi/indicadores/{key}', [ScorecardSettingsController::class, 'update'])->name('admin.scorecard.update');
+    Route::delete('/admin/cmi/indicadores/{key}', [ScorecardSettingsController::class, 'reset'])->name('admin.scorecard.reset');
     Route::get('/lecciones', [LessonLibraryController::class, 'index'])->name('lessons.library');
 
     Route::prefix('proyectos')->name('projects.')->group(function (): void {
@@ -66,7 +72,12 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/{project}', [ProjectAccessController::class, 'show'])->name('show');
         Route::put('/{project}', [ProjectAccessController::class, 'update'])->name('update');
 
-        Route::get('/{project}/cmi', [CmiController::class, 'project'])->name('cmi.show');
+        Route::get('/{project}/cmi', [ScorecardController::class, 'project'])->name('cmi.show');
+        Route::get('/{project}/cmi/exportar/{format}', [ScorecardController::class, 'exportProject'])->whereIn('format', ['pdf', 'excel'])->name('cmi.export');
+        Route::post('/{project}/cmi/satisfaccion', [ScorecardDataController::class, 'satisfaction'])->name('cmi.satisfaction.store');
+        Route::post('/{project}/cmi/capacitacion', [ScorecardDataController::class, 'training'])->name('cmi.training.store');
+        Route::post('/{project}/cmi/equipo', [ScorecardDataController::class, 'movement'])->name('cmi.movement.store');
+        Route::delete('/{project}/cmi/{kind}/{record}', [ScorecardDataController::class, 'destroy'])->whereIn('kind', ['satisfaccion', 'capacitacion', 'equipo'])->name('cmi.record.destroy');
 
         Route::get('/{project}/acta', [ProjectCharterController::class, 'show'])->name('charter.show');
         Route::put('/{project}/acta', [ProjectCharterController::class, 'update'])->name('charter.update');
